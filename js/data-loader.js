@@ -203,10 +203,21 @@ class PortfolioLoader {
         if (!researchContent) return;
 
         const researchItems = Array.isArray(this.data.research) ? this.data.research : [];
-        researchContent.innerHTML = researchItems.map((paper) => {
+        const highlightAuthor = (authors) => this.escapeHtml(authors || '')
+            .replace(/(D\.\s*Majumdar)/g, '<strong>$1</strong>');
+
+        researchContent.innerHTML = researchItems.map((paper, idx) => {
             const paperUrl = this.sanitizeUrl(paper.url, '#');
+            const codeUrl = this.sanitizeUrl(paper.code, '#');
             const roleTag = paper.yourRole
                 ? `<span class="research-role-tag">${this.escapeHtml(paper.yourRole)}</span>`
+                : '';
+            const statusText = paper.status === 'Under review'
+                ? 'Under review'
+                : (paper.type === 'preprint' ? 'Preprint' : '');
+            const statusSlug = statusText ? statusText.toLowerCase().replace(/\s+/g, '-') : '';
+            const statusTag = statusText
+                ? `<span class="research-status-tag status-${this.escapeAttr(statusSlug)}">${this.escapeHtml(statusText)}</span>`
                 : '';
 
             return `
@@ -215,21 +226,93 @@ class PortfolioLoader {
                         <span class="research-year">${this.escapeHtml(paper.date || '')}</span> |
                         <span class="research-publication">${this.escapeHtml(paper.publication || '')}</span>
                         ${roleTag}
+                        ${statusTag}
                     </div>
                     <h3 class="research-title">${this.escapeHtml(paper.title || '')}</h3>
+                    ${paper.authors ? `<div class="research-authors">${highlightAuthor(paper.authors)}</div>` : ''}
                     <p class="research-tldr">${this.escapeHtml(paper.tldr || paper.description || '')}</p>
-                    ${paperUrl !== '#'
-                        ? `<a href="${this.escapeAttr(paperUrl)}" target="_blank" rel="noopener noreferrer" class="research-link"><i class="fas fa-external-link-alt"></i> View Paper</a>`
-                        : ''
-                    }
+                    <div class="research-actions">
+                        ${paperUrl !== '#'
+                            ? `<a href="${this.escapeAttr(paperUrl)}" target="_blank" rel="noopener noreferrer" class="research-link"><i class="fas fa-external-link-alt"></i> View Paper</a>`
+                            : ''
+                        }
+                        ${codeUrl !== '#'
+                            ? `<a href="${this.escapeAttr(codeUrl)}" target="_blank" rel="noopener noreferrer" class="research-link"><i class="fab fa-github"></i> Code</a>`
+                            : ''
+                        }
+                        <button type="button" class="research-link research-bib-btn" data-bib-idx="${idx}"><i class="fas fa-quote-right"></i> BibTeX</button>
+                    </div>
                 </div>
             `;
         }).join('');
+
+        researchContent.querySelectorAll('.research-bib-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const paper = researchItems[Number(btn.dataset.bibIdx)];
+                if (!paper) return;
+                const bib = this.buildBibtex(paper);
+                const done = () => {
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Copied';
+                    setTimeout(() => { btn.innerHTML = orig; }, 1400);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(bib).then(done).catch(done);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = bib;
+                    ta.style.cssText = 'position:fixed;opacity:0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); } catch (e) {}
+                    ta.remove();
+                    done();
+                }
+            });
+        });
+    }
+
+    buildBibtex(paper) {
+        const authors = String(paper.authors || 'D. Majumdar').split(/,\s*/).map((a) => a.trim()).join(' and ');
+        const year = paper.year || (String(paper.date || '').match(/\d{4}/) || ['2026'])[0];
+        const slug = String(paper.title || 'work').toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).find((w) => w.length > 3) || 'work';
+        const isConf = /conference|punecon|iscs|icicds|icaccs/i.test(paper.venue || paper.publication || '');
+        const entryType = paper.type === 'preprint' ? 'misc' : (isConf ? 'inproceedings' : 'article');
+        const field = isConf ? 'booktitle' : (entryType === 'misc' ? 'howpublished' : 'journal');
+        const lines = [
+            `@${entryType}{majumdar${year}${slug},`,
+            `  author = {${authors}},`,
+            `  title  = {${paper.title || ''}},`,
+            `  ${field} = {${paper.venue || paper.publication || ''}},`,
+            `  year   = {${year}}${paper.doi ? ',' : ''}`
+        ];
+        if (paper.doi) lines.push(`  doi    = {${paper.doi}}`);
+        lines.push('}');
+        return lines.join('\n');
     }
 
     renderEducation() {
         const educationContent = document.querySelector('#education .education-content');
         if (!educationContent) return;
+
+        const formatDetails = (details) => {
+            if (!details) return '';
+            // Keep Dr. and middle initials like V. unbroken on the same line
+            const parts = String(details)
+                .split(/(?<!\bDr)(?<!\b[A-Z])\.\s+/)
+                .map((s) => s.replace(/\.$/, '').trim())
+                .filter(Boolean);
+            return `<div class="education-details">${parts.map((line) => {
+                const isScholarship = /^Scholarship:/i.test(line);
+                const colon = line.indexOf(':');
+                if (colon > 0 && colon < 22) {
+                    const label = line.slice(0, colon + 1);
+                    const value = line.slice(colon + 1).trim();
+                    return `<div class="education-detail-line${isScholarship ? ' is-scholarship' : ''}"><strong>${this.escapeHtml(label)}</strong> ${this.escapeHtml(value)}</div>`;
+                }
+                return `<div class="education-detail-line">${this.escapeHtml(line)}</div>`;
+            }).join('')}</div>`;
+        };
 
         const education = Array.isArray(this.data.education) ? this.data.education : [];
         educationContent.innerHTML = education.map((entry) => `
@@ -241,7 +324,8 @@ class PortfolioLoader {
                         <span class="education-date">${this.escapeHtml([entry.grade, entry.period].filter(Boolean).join(' | '))}</span>
                     </div>
                 </div>
-                <p>${this.escapeHtml(entry.degree || '')}</p>
+                <p class="education-degree">${this.escapeHtml(entry.degree || '')}</p>
+                ${formatDetails(entry.details)}
             </div>
         `).join('');
     }
@@ -300,7 +384,7 @@ class PortfolioLoader {
                 <article class="project-card${featured ? ' featured' : ''}">
                     <div class="project-path"><i class="far fa-folder-open" aria-hidden="true"></i> ~/projects/${this.escapeHtml(slug(project.title))}${project.status ? ` <span class="project-status">[${this.escapeHtml(project.status.toLowerCase())}]</span>` : ''}</div>
                     <h3 class="project-title">${this.escapeHtml(project.title || '')}</h3>
-                    <p class="project-description">${this.escapeHtml(project.description || '')}</p>
+                    ${project.description ? `<p class="project-description">${this.escapeHtml(project.description)}</p>` : ''}
                     <div class="project-foot">
                         <ul class="project-tech-list">${tags}</ul>
                         ${links ? `<div class="project-links">${links}</div>` : ''}

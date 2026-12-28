@@ -36,10 +36,7 @@
     } catch (e) { return null; }
   }
   function academicTheme() {
-    var t = null;
-    try { t = localStorage.getItem('academic-theme-v2'); } catch (e) {}
-    if (t === 'light' || t === 'dark') return t;
-    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'light';
   }
 
   // ───────── leaving ─────────
@@ -164,11 +161,11 @@
       rule.classList.add('drawing');
       caption.classList.add('show');
     });
-    await wait(700);
+    await wait(520);
     t.node.remove();
     root.classList.remove('ms-calm');
     save({ to: 'academic', at: Date.now() });
-    await wait(800);
+    await wait(260);
     go(href);
   }
 
