@@ -169,15 +169,6 @@ code,kbd{font-family:var(--mono)}
 .gh-btn:hover{opacity:.9}
 .gh-btn:active{transform:scale(.985)}
 .gh-btn svg{width:17px;height:17px}
-.signin-alt{
-  margin-top:16px;padding-top:16px;border-top:1px solid var(--border);
-  font-size:13px;color:var(--dim);text-align:center;line-height:1.5;
-}
-.signin-alt button{
-  color:var(--text);font-weight:500;text-decoration:underline;
-  text-underline-offset:3px;text-decoration-color:var(--accent);
-}
-.signin-alt button:hover{color:var(--accent)}
 .signin-err{color:var(--danger);font-size:13px;margin-top:12px;min-height:18px;text-align:center}
 
 /* ───────── Top bar ───────── */
@@ -202,12 +193,6 @@ code,kbd{font-family:var(--mono)}
 
 .who{display:flex;align-items:center;gap:6px;margin-left:4px;font-size:12.5px;color:var(--dim)}
 .who img{width:22px;height:22px;border-radius:50%;border:1px solid var(--border)}
-.who .ro-tag{
-  display:inline-flex;align-items:center;gap:6px;
-  height:26px;padding:0 8px;border-radius:var(--r-sm);
-  background:var(--surface-2);border:1px solid var(--border);
-  font:500 12px var(--mono);color:var(--dim);
-}
 
 .cmd-trigger{
   display:flex;align-items:center;gap:8px;
@@ -915,7 +900,6 @@ textarea.code-area:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
       Sign in with GitHub
     </button>
     <div class="signin-err" id="signin-err"></div>
-    <div class="signin-alt">Or <button type="button" id="offline-btn">open in read-only mode</button> to edit, preview, and export JSON locally.</div>
   </div>
 </div>
 
@@ -1043,7 +1027,6 @@ textarea.code-area:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     </div>
     <div class="actions">
       <button class="btn" type="button" onclick="App.closeModal('publish-modal')">Cancel</button>
-      <button class="btn" type="button" id="publish-dl-btn" onclick="App.download()" style="display:none">Download JSON</button>
       <button class="btn btn-primary" type="button" id="commit-btn" onclick="App.commit()">Commit to GitHub</button>
     </div>
   </div>
@@ -1471,7 +1454,6 @@ const App = {
   base: {},
   sha: null,
   user: null,
-  readOnly: false,
   current: 'dashboard',
   open: new Set(),
   filters: {},
@@ -1488,50 +1470,38 @@ const App = {
   parsedBib: null,
   buildTimer: null,
 
-  async start(readOnly) {
-    this.readOnly = readOnly;
+  async start() {
+    await this.load(); // throws on failure, so the sign-in screen can show why
     document.getElementById('signin').style.display = 'none';
     document.getElementById('app').style.display = 'block';
     this.restorePreviewWidth();
     this.renderWho();
     this.updateThemeIcons();
-    await this.load();
     this.renderSidebar();
     this.show(location.hash.slice(1) || 'dashboard');
-    if (!this.readOnly) this.pollBuild(false);
+    this.pollBuild(false);
   },
 
   renderWho() {
-    const el = document.getElementById('who');
-    if (this.readOnly) {
-      el.innerHTML = `<span class="ro-tag">Read-only</span><button class="btn btn-ghost btn-xs" type="button" onclick="signInFromApp()">Sign in</button>`;
-    } else if (this.user) {
-      el.innerHTML = `<img src="${esc(this.user.avatar_url)}" alt=""><span>${esc(this.user.login)}</span><button class="btn btn-ghost btn-xs" type="button" onclick="signOut()">Sign out</button>`;
-    }
+    if (!this.user) return;
+    document.getElementById('who').innerHTML = `<img src="${esc(this.user.avatar_url)}" alt=""><span>${esc(this.user.login)}</span><button class="btn btn-ghost btn-xs" type="button" onclick="signOut()">Sign out</button>`;
   },
 
-  async load(preserveLocal = false) {
+  async load() {
+    let file;
     try {
-      if (!this.readOnly) {
-        const file = await GH.getFile(CONFIG.dataPath);
-        this.sha = file.sha;
-        this.base = JSON.parse(b64decodeUtf8(file.content));
-      } else {
-        const res = await fetch(`${CONFIG.dataPath}?t=${Date.now()}`);
-        this.base = await res.json();
-      }
+      file = await GH.getFile(CONFIG.dataPath);
+      this.base = JSON.parse(b64decodeUtf8(file.content));
     } catch (e) {
-      toast('Could not load data: ' + e.message, 'err');
-      if (!preserveLocal) this.base = {};
+      throw new Error('Could not load ' + CONFIG.dataPath + ' from GitHub: ' + e.message);
     }
-    if (!preserveLocal) {
-      this.data = clone(this.base);
-      this.undoStack = [];
-      this.redoStack = [];
-      let draft = null;
-      try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
-      this.draft = draft && JSON.stringify(draft.data) !== JSON.stringify(this.base) ? draft : null;
-    }
+    this.sha = file.sha;
+    this.data = clone(this.base);
+    this.undoStack = [];
+    this.redoStack = [];
+    let draft = null;
+    try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
+    this.draft = draft && JSON.stringify(draft.data) !== JSON.stringify(this.base) ? draft : null;
     this.updateStatus();
     this.updateUndoButtons();
   },
@@ -1691,10 +1661,6 @@ const App = {
       <button class="btn btn-ghost btn-sm" type="button" onclick="App.discardDraft()">Discard</button>
     </div>` : '';
 
-    const roBanner = this.readOnly ? `<div class="banner info">
-      <span>Read-only session — edits stay local and can be previewed or exported as JSON.</span><span class="spacer"></span>
-      <button class="btn btn-sm" type="button" onclick="signInFromApp()">Sign in with GitHub</button>
-    </div>` : '';
 
     const stats = [
       { id: 'research', num: list(this.data.research).length, lbl: 'Publications' },
@@ -1708,7 +1674,7 @@ const App = {
         <h3>Unpublished changes (${changes.length})</h3>
         <div style="display:flex;gap:6px">
           <button class="btn btn-ghost btn-xs" type="button" onclick="App.discardAllChanges()">Revert all</button>
-          <button class="btn btn-primary btn-xs" type="button" onclick="App.openPublish()">${this.readOnly ? 'Review diff' : 'Review & publish'}</button>
+          <button class="btn btn-primary btn-xs" type="button" onclick="App.openPublish()">Review & publish</button>
         </div>
       </div>
       <div class="dash-changes-list">${changes.slice(0, 30).map((c) => `
@@ -1729,7 +1695,7 @@ const App = {
         <p>One source for your Academic page, Nerd Mode, and LaTeX CV. Press <kbd class="kbd">Ctrl K</kbd> to jump anywhere or <kbd class="kbd">Ctrl \\</kbd> for live preview.</p>
       </div>
     </div>
-    ${draftBanner}${roBanner}
+    ${draftBanner}
     <div class="quick-strip">
       <div class="section-kicker">Quick actions</div>
       <div class="quick-grid">
@@ -1755,7 +1721,7 @@ const App = {
         <p>Auto-rebuilt via LaTeX on every publish from shared sections and <em>CV settings</em>. Uploading a PDF overrides it until the next data commit.</p>
         <div class="card-actions">
           <input type="file" id="cv-file" accept="application/pdf" hidden onchange="App.uploadCV(this.files[0])">
-          <button class="btn btn-sm" type="button" onclick="document.getElementById('cv-file').click()" ${this.readOnly ? 'disabled' : ''}>Upload PDF</button>
+          <button class="btn btn-sm" type="button" onclick="document.getElementById('cv-file').click()">Upload PDF</button>
           <a class="btn btn-ghost btn-sm" href="CV.pdf" target="_blank" rel="noopener">View CV.pdf ↗</a>
           <button class="btn btn-ghost btn-sm" type="button" onclick="App.show('cv')">CV settings</button>
         </div>
@@ -2328,15 +2294,9 @@ const App = {
     document.getElementById('status-msg').textContent = n ? `${n} change${n > 1 ? 's' : ''}` : 'Up to date';
     const pubBtn = document.getElementById('publish-btn');
     if (pubBtn) {
-      if (this.readOnly) {
-        pubBtn.className = 'btn btn-sm';
-        pubBtn.textContent = n ? `Diff (${n})` : 'Review diff';
-        pubBtn.disabled = !n;
-      } else {
-        pubBtn.className = n ? 'btn btn-primary btn-sm' : 'btn btn-sm';
-        pubBtn.textContent = n ? `Publish (${n})` : 'Publish';
-        pubBtn.disabled = !n;
-      }
+      pubBtn.className = n ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      pubBtn.textContent = n ? `Publish (${n})` : 'Publish';
+      pubBtn.disabled = !n;
     }
   },
 
@@ -2653,7 +2613,6 @@ const App = {
     const fmt = (v) => v === undefined ? '∅' : (typeof v === 'string' ? v : JSON.stringify(v));
     const cut = (s) => (s.length > 160 ? s.slice(0, 160) + '…' : s);
 
-    document.getElementById('publish-title').textContent = this.readOnly ? 'Review changes' : 'Review and publish';
     document.getElementById('publish-body').innerHTML = (changes.length
       ? `<p style="color:var(--dim);font-size:13px;margin-bottom:8px">${changes.length} field${changes.length > 1 ? 's' : ''} changed since the last commit:</p>
          <div class="diff">${changes.slice(0, 80).map((c) => `
@@ -2666,15 +2625,11 @@ const App = {
              <div class="add">+ ${esc(cut(fmt(c.to)))}</div>
            </div>`).join('')}${changes.length > 80 ? `<div class="diff-item">…and ${changes.length - 80} more</div>` : ''}</div>`
       : '<p style="color:var(--dim);font-size:14px">Everything matches the live repository.</p>')
-      + (warnings.length ? `<div class="banner warn" style="margin-top:12px;margin-bottom:0">${warnings.length} sanity check${warnings.length > 1 ? 's' : ''} flagged on the Dashboard. You can still publish.</div>` : '')
-      + (this.readOnly ? '<div class="banner info" style="margin-top:12px;margin-bottom:0">Read-only session: download the updated JSON or sign in with GitHub to commit directly.</div>' : '');
+      + (warnings.length ? `<div class="banner warn" style="margin-top:12px;margin-bottom:0">${warnings.length} sanity check${warnings.length > 1 ? 's' : ''} flagged on the Dashboard. You can still publish.</div>` : '');
 
-    document.getElementById('commit-msg-wrap').style.display = this.readOnly ? 'none' : 'block';
-    document.getElementById('commit-btn').style.display = this.readOnly ? 'none' : 'inline-flex';
-    document.getElementById('publish-dl-btn').style.display = this.readOnly && changes.length ? 'inline-flex' : 'none';
     document.getElementById('commit-msg').value = changes.length
       ? `Update ${[...new Set(changes.map((c) => c.path.split('.')[0]))].slice(0, 4).join(', ')} via editor` : '';
-    document.getElementById('commit-btn').disabled = !changes.length || this.readOnly;
+    document.getElementById('commit-btn').disabled = !changes.length;
     document.getElementById('publish-modal').classList.add('show');
   },
 
@@ -2703,7 +2658,7 @@ const App = {
   },
 
   async pollBuild(watch = false) {
-    if (this.readOnly || !GH.token) return;
+    if (!GH.token) return;
     clearTimeout(this.buildTimer);
     const pill = document.getElementById('build-pill');
     const txt = document.getElementById('build-pill-txt');
@@ -2988,27 +2943,19 @@ document.querySelectorAll('.modal-bg').forEach((m) => m.addEventListener('click'
 window.addEventListener('beforeunload', (e) => { if (diffPaths(App.base, App.data).length) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ───────── Auth ───────── */
-async function signIn(token, preserveLocal = false) {
+async function signIn(token) {
   GH.token = token;
-  const user = await GH.api('/user');
-  const repo = await GH.api(`/repos/${CONFIG.repo}`);
-  if (!repo.permissions || !repo.permissions.push) throw new Error(`@${user.login} cannot push to ${CONFIG.repo}.`);
-  try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
-  App.user = user;
-  if (preserveLocal) {
-    App.readOnly = false;
-    App.renderWho();
-    await App.load(true);
-    App.rerender();
-    App.pollBuild(false);
-    toast(`Signed in as @${user.login}`, 'ok');
-  } else {
-    await App.start(false);
+  try {
+    const user = await GH.api('/user');
+    const repo = await GH.api(`/repos/${CONFIG.repo}`);
+    if (!repo.permissions || !repo.permissions.push) throw new Error(`@${user.login} cannot push to ${CONFIG.repo}.`);
+    try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+    App.user = user;
+    await App.start();
+  } catch (e) {
+    GH.token = null;
+    throw e;
   }
-}
-async function signInFromApp() {
-  try { await signIn(await GH.login(), true); }
-  catch (e) { toast(e.message, 'err'); GH.token = null; }
 }
 function signOut() {
   try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
@@ -3018,9 +2965,8 @@ function signOut() {
 
 document.getElementById('gh-login').addEventListener('click', async () => {
   const err = document.getElementById('signin-err'); err.textContent = '';
-  try { await signIn(await GH.login(), false); } catch (e) { err.textContent = e.message; GH.token = null; }
+  try { await signIn(await GH.login()); } catch (e) { err.textContent = e.message; GH.token = null; }
 });
-document.getElementById('offline-btn').addEventListener('click', () => App.start(true));
 
 App.updateThemeIcons();
 
@@ -3028,7 +2974,7 @@ App.updateThemeIcons();
   let saved = null;
   try { saved = sessionStorage.getItem(TOKEN_KEY); } catch (e) {}
   if (saved) {
-    try { await signIn(saved, false); }
+    try { await signIn(saved); }
     catch (e) { try { sessionStorage.removeItem(TOKEN_KEY); } catch (x) {} }
   }
 })();

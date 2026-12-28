@@ -369,6 +369,9 @@ await test('every field in the data file can be edited in simpleedit (no code ed
 await test('editor has no leftover references to removed helpers or flags', () => {
   for (const dead of ['showCyberArena', 'showScratchpad', 'data-whisper']) assert(!editor.includes(dead), dead);
 });
+await test('simpleedit has no read-only / offline mode', () => {
+  for (const gone of ['readOnly', 'offline-btn', 'read-only', 'Read-only', 'preserveLocal', 'signInFromApp']) assert(!editor.includes(gone), gone);
+});
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) {
