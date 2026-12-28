@@ -422,7 +422,7 @@
       gsap.fromTo(beacons, { attr: { r: 2.6 } }, { attr: { r: 4.4 }, duration: 0.22, yoyo: true, repeat: 5, ease: 'power1.inOut' });
       setTimeout(() => {
         wrap.classList.remove('is-intercepted');
-        if (caption) caption.textContent = 'L1 ── packet relay ── L2';
+        if (caption) caption.textContent = caption.dataset.default || 'L1 ── packet relay ── L2';
         flowA.timeScale(1);
         flowB.timeScale(1);
         intercepting = false;

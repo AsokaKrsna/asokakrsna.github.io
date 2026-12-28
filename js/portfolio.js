@@ -139,7 +139,7 @@ function setupCtfFlag() {
   btn.onclick = () => {
     captured = !captured;
     caption.classList.toggle('captured', captured);
-    caption.textContent = captured ? 'flag{curiosity_verified}' : 'Capture the flag';
+    caption.textContent = captured && caption.dataset.flag ? caption.dataset.flag : (caption.dataset.caption || caption.textContent);
   };
 }
 
@@ -227,6 +227,7 @@ function init() {
 const MS_KEY = 'ms-transition';
 const MS_GLYPHS = '01<>/\\{}[]#$%&*+=?ABCDEF0123456789';
 const waitMs = ms => new Promise(r => setTimeout(r, ms));
+const sshTarget = () => document.body.dataset.ssh || 'guest@localhost';
 
 function scrambleViewport(duration) {
   const nodes = [];
@@ -276,7 +277,7 @@ async function transitionToNerd(href) {
   if (reducedMotion()) {
     const term = document.createElement('div');
     term.className = 'ms-term';
-    term.innerHTML = '<pre>$ ssh durjoy@asokakrsna.github.io --mode=nerd\n  <span class="ok">access granted</span></pre>';
+    term.innerHTML = '<pre>$ ssh ' + sshTarget() + ' --mode=nerd\n  <span class="ok">access granted</span></pre>';
     root.appendChild(term);
     await waitMs(220);
     go(true);
@@ -306,7 +307,7 @@ async function transitionToNerd(href) {
   root.appendChild(term);
 
   const lines = [
-    { text: '$ ssh durjoy@asokakrsna.github.io --mode=nerd' },
+    { text: '$ ssh ' + sshTarget() + ' --mode=nerd' },
     { text: '  checking trust assumptions .........', ok: 'ok', cls: 'dim' },
     { text: '  decrypting portfolio ...............', ok: 'ok', cls: 'dim' },
     { text: '  access granted' }

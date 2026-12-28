@@ -454,7 +454,7 @@ class PortfolioLoader {
             : '';
 
         scratchpadCard.innerHTML = `
-            <div class="scratchpad-title">The Scratchpad</div>
+            <div class="scratchpad-title">${this.escapeHtml(scratchpad.title || 'The Scratchpad')}</div>
             ${scratchpad.intro ? `<p class="scratchpad-text">${this.escapeHtml(scratchpad.intro)}</p>` : ''}
             ${linkMarkup}
         `;
@@ -554,6 +554,7 @@ class PortfolioLoader {
         if (calendlyBtn) {
             if (contact.calendlyUrl) {
                 calendlyBtn.href = this.sanitizeUrl(contact.calendlyUrl, '#');
+                calendlyBtn.textContent = contact.calendlyLabel || "Let's Talk";
                 calendlyBtn.hidden = false;
             } else {
                 calendlyBtn.hidden = true;
@@ -586,6 +587,13 @@ class PortfolioLoader {
     }
 
     renderFooter() {
+        const bridgeCaption = document.getElementById('footerBridgeCaption');
+        const bridgeText = this.data.nerd && this.data.nerd.bridgeCaption;
+        if (bridgeCaption && bridgeText) {
+            bridgeCaption.textContent = bridgeText;
+            bridgeCaption.dataset.default = bridgeText;
+        }
+
         const footerContent = document.querySelector('footer .footer-content');
         if (!footerContent) return;
 

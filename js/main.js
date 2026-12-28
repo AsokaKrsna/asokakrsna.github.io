@@ -242,32 +242,6 @@ setTimeout(() => {
     }
 })();
 
-// Custom cursor follower
-const cursorFollower = document.querySelector('.cursor-follower');
-
-// Apply hover effect on all interactive elements
-const interactiveElements = document.querySelectorAll('a, button, .btn, .project-card, .image-wrapper, .arena-card');
-
-interactiveElements.forEach(element => {
-    element.addEventListener('mouseenter', () => {
-        if (window.innerWidth <= 768 || !cursorFollower) return;
-        
-        if (element.classList.contains('project-card') || element.classList.contains('image-wrapper')) {
-            cursorFollower.classList.add('active');
-            cursorFollower.classList.add('link-hover');
-        } else {
-            cursorFollower.classList.add('active');
-        }
-    });
-    
-    element.addEventListener('mouseleave', () => {
-        if (window.innerWidth <= 768 || !cursorFollower) return;
-        
-        cursorFollower.classList.remove('active');
-        cursorFollower.classList.remove('link-hover');
-    });
-});
-
 // Scroll to section when clicking on sidebar navigation links
 document.querySelectorAll('.nav a[href^="#"], .hero a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {
@@ -283,20 +257,6 @@ document.querySelectorAll('.nav a[href^="#"], .hero a[href^="#"]').forEach(ancho
         });
     });
 });
-
-// Enhance glitch effect on scroll
-const glitchElement = document.querySelector('.glitch');
-
-if (glitchElement) {
-    window.addEventListener('scroll', () => {
-        const scrollPercentage = window.scrollY / (document.body.offsetHeight - window.innerHeight);
-        const intensity = scrollPercentage * 20; // Increase glitch intensity based on scroll
-        
-        if (intensity > 5) {
-            glitchElement.style.setProperty('--glitch-intensity', `${intensity}px`);
-        }
-    });
-}
 
 // Add cybersecurity-themed visual effects (circuit board pattern)
 function createMatrixEffect() {
@@ -586,28 +546,6 @@ style.textContent = `
         pointer-events: none;
     }
     
-    .fade-in {
-        opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-    }
-    
-    .fade-in-visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    
-    .card-hidden {
-        opacity: 0;
-        transform: translateY(30px);
-        transition: opacity 0.4s ease-out, transform 0.4s ease-out;
-    }
-    
-    .card-visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    
     .hacking-terminal {
         position: fixed;
         top: 50%;
@@ -732,7 +670,6 @@ function initializeAll() {
     setTimeout(() => {
         initTypingEffect();
         initScrollReveal();
-        if (typeof initMobileMenu === 'function') initMobileMenu();
         initProjectsLoadMore();
     }, 500);
 }
@@ -1007,12 +944,6 @@ window.applyNerdModeData = function(data) {
     bindArenaHoverCards();
 };
 
-// Cyber Cursor Effect - removing entire function
-function initCyberCursor() {
-    // Function content can be safely removed
-    console.log("Cursor effect disabled");
-}
-
 // Scroll reveal animation
 function initScrollReveal() {
     const fadeElements = document.querySelectorAll('.section-title, .about-content, .skills-content, .education-item, .experience-item, .project-card, .contact p, .contact .btn');
@@ -1033,19 +964,6 @@ function initScrollReveal() {
             }
         });
     }
-}
-
-// Cyber Cursor Effect - removing entire function
-function initCyberCursor() {
-    // Function content can be safely removed
-    console.log("Cursor effect disabled");
-}
-
-// Loading Screen Animation
-// NOTE: The actual loading screen is handled by the inline script in index.html.
-// This function is kept as a no-op for backward compatibility with initializeAll().
-function initLoadingScreen() {
-    return;
 }
 
 // Project visibility
@@ -1098,24 +1016,6 @@ function initTypingEffect() {
     typingText.style.visibility = 'visible';
 }
 
-// Animation for elements as they come into view
-function initLoadingAnimation() {
-    const elements = document.querySelectorAll('.section-title, .about-content, .skills-content, .education-item, .experience-item, .project-card');
-    
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.1 });
-    
-    elements.forEach(element => {
-        observer.observe(element);
-    });
-}
-
 // Initialize blog view more functionality
 function initBlogViewMore() {
     const blogCards = document.querySelectorAll('.blog-card');
@@ -1146,94 +1046,6 @@ function initBlogViewMore() {
         );
     });
 } 
-
-// Fix mobile navigation click handling
-function fixMobileNavigation() {
-    const navLinks = document.querySelectorAll('.nav a');
-    const sidebar = document.querySelector('.sidebar');
-    const menuButton = document.querySelector('.menu-button');
-    
-    // Add click handling to each nav link
-    navLinks.forEach(link => {
-        // Remove any existing event listeners first to prevent duplicates
-        const newLink = link.cloneNode(true);
-        link.parentNode.replaceChild(newLink, link);
-        
-        newLink.addEventListener('click', (e) => {
-            // Get the href attribute
-            const href = newLink.getAttribute('href');
-            
-            // If this is a section link (starts with #)
-            if (href && href.startsWith('#')) {
-                // Close the menu when link is clicked
-                sidebar.classList.remove('active');
-                menuButton.classList.remove('active');
-                document.body.classList.remove('menu-open');
-                
-                // Small delay to ensure smooth scrolling
-                setTimeout(() => {
-                    // Try to find the target element
-                    const targetElement = document.querySelector(href);
-                    if (targetElement) {
-                        // Scroll to the element
-                        targetElement.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'start'
-                        });
-                    }
-                }, 300);
-            }
-        });
-    });
-}
-
-// NOTE: Standalone fixMobileNavigation DOMContentLoaded and resize handlers removed.
-// Mobile nav is already initialized inside the initializeMobileMenu IIFE.
-
-// Add a function to reset all desktop styles
-function resetDesktopStyles() {
-    // Get all elements
-    const profilePhoto = document.querySelector('.profile-photo');
-    const subtitle = document.querySelector('.subtitle');
-    const sidebarDescription = document.querySelector('.sidebar-description');
-    const sidebarHeader = document.querySelector('.sidebar-header');
-    const sidebarSocial = document.querySelector('.sidebar-social');
-    
-    // Reset all styles for desktop view
-    if (profilePhoto) {
-        profilePhoto.style = ''; // Clear all inline styles
-        profilePhoto.removeAttribute('style');
-    }
-    
-    if (subtitle) {
-        subtitle.style = '';
-        subtitle.removeAttribute('style');
-    }
-    
-    if (sidebarDescription) {
-        sidebarDescription.style = '';
-        sidebarDescription.removeAttribute('style');
-    }
-    
-    if (sidebarHeader) {
-        sidebarHeader.style = '';
-        sidebarHeader.removeAttribute('style');
-        
-        // Reset children elements too
-        Array.from(sidebarHeader.children).forEach(child => {
-            child.style = '';
-            child.removeAttribute('style');
-        });
-    }
-    
-    if (sidebarSocial) {
-        sidebarSocial.style = '';
-        sidebarSocial.removeAttribute('style');
-    }
-}
-
-// NOTE: Standalone resetDesktopStyles DOMContentLoaded and resize handlers removed.
-// Desktop style resets are already handled by the initializeMobileMenu IIFE resize handler.
 
 // ═══════════════════════════════════════
 //  NERDIFICATION MODULE
@@ -1591,7 +1403,8 @@ function resetDesktopStyles() {
                 return '<span class="cmd-error">rm: permission denied. This isn\'t your filesystem, buddy.</span>';
             },
             uptime: () => {
-                const launch = new Date('2024-01-01');
+                const since = new Date(getTerminalContext().terminal.uptimeSince || '2024-01-01');
+                const launch = isNaN(since) ? new Date('2024-01-01') : since;
                 const now = new Date();
                 const days = Math.floor((now - launch) / (1000 * 60 * 60 * 24));
                 const hrs = now.getHours();
@@ -1634,9 +1447,10 @@ function resetDesktopStyles() {
                 if (target) {
                     target.scrollIntoView({ behavior: 'smooth' });
                     const verbs = ['Warping', 'Teleporting', 'Yeeting you', 'Deploying you', 'Beaming you'];
-                    return `<span class="cmd-success">⚡ ${pick(verbs)} to ${args}...</span>`;
+                    return `<span class="cmd-success">⚡ ${pick(verbs)} to ${escapeTerminal(args)}...</span>`;
                 }
-                const notFounds = [`404: Section '${args}' not found in this dimension.`, `'${args}'? Never heard of her.`, `Section '${args}' is in another castle. 🏰`];
+                const shown = escapeTerminal(args);
+                const notFounds = [`404: Section '${shown}' not found in this dimension.`, `'${shown}'? Never heard of her.`, `Section '${shown}' is in another castle. 🏰`];
                 return `<span class="cmd-error">${pick(notFounds)}</span>`;
             },
             hack: () => pick(hackVariants()).join('\n'),
@@ -1650,7 +1464,7 @@ function resetDesktopStyles() {
             leet: (args) => {
                 if (!args) return '<span class="cmd-error">Usage: leet [text to convert]</span>';
                 const map = {a:'4',e:'3',i:'1',o:'0',s:'5',t:'7',l:'1',g:'9'};
-                const result = args.split('').map(c => map[c.toLowerCase()] || c).join('');
+                const result = args.split('').map(c => escapeTerminal(map[c.toLowerCase()] || c)).join('');
                 return '<span class="cmd-success">' + result + '</span>';
             },
             flip: () => '<span class="cmd-info">🪙</span> ' + (Math.random() > 0.5 ? '<span class="cmd-success">Heads!</span> ' + pick(['You win... nothing.', 'The universe favors you today.', 'Buy a lottery ticket. Or don\'t.']) : '<span class="cmd-error">Tails!</span> ' + pick(['You lose... also nothing.', 'Better luck next compile.', 'The coin has spoken.'])),
@@ -1849,9 +1663,6 @@ function resetDesktopStyles() {
                 + '  You have <span class="cmd-error">' + maxAttempts + '</span> attempts to crack it.\n\n'
                 + '  <span class="cmd-info">Type a number and press Enter.</span> (Q to quit)\n';
 
-            const origHandler = cmdInput.onkeydown;
-            cmdInput.onkeydown = null;
-
             function crackHandler(e) {
                 if (e.key !== 'Enter') return;
                 const val = cmdInput.value.trim();
@@ -1940,7 +1751,7 @@ function resetDesktopStyles() {
                     lives--;
                     wordsCleared++;
                     if (lives <= 0) { endTypeGame(); return; }
-                    outputEl.innerHTML += '<span class="cmd-error">  ✗ MISSED: ' + currentWord + '</span>  [❤️'.repeat(lives) + ']\n';
+                    outputEl.innerHTML += '<span class="cmd-error">  ✗ MISSED: ' + currentWord + '</span>  [' + '❤️'.repeat(lives) + ']\n';
                     const body = outputEl.closest('.terminal-bar-body');
                     if (body) body.scrollTop = body.scrollHeight;
                     nextWord();

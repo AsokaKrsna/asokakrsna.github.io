@@ -4,12 +4,22 @@
     "alias": "AsokaKrsna",
     "title": "AI and security researcher at IIT Patna",
     "tagline": "How long does a security guarantee last?",
+    "siteUrl": "https://asokakrsna.github.io/",
     "profileImage": "images/profile.png",
+    "ogImage": "images/og-preview.png",
     "favicon": "./images/AsokaKrsna.ico",
     "resumeLink": "CV.pdf"
   },
   "nerd": {
+    "loader": {
+      "title": "LOADING",
+      "subtitle": "Fetching portfolio..."
+    },
+    "bridgeCaption": "L1 ── packet relay ── L2",
     "terminal": {
+      "host": "portfolio",
+      "branch": "main",
+      "uptimeSince": "2024-01-01",
       "welcome": "Type help or choose a command. Try challenge for a short puzzle."
     }
   },
@@ -604,7 +614,8 @@
       "durjoymajumdar02@gmail.com",
       "durjoy_2511cs25@iitp.ac.in"
     ],
-    "calendlyUrl": "https://calendly.com/durjoymajumdar02/let-s-talk"
+    "calendlyUrl": "https://calendly.com/durjoymajumdar02/let-s-talk",
+    "calendlyLabel": "Let's Talk"
   },
   "socialLinks": [
     {
@@ -668,9 +679,51 @@
     ],
     "role": "Junior Researcher, Cybersecurity Lab, IIT Patna",
     "seekingText": "Looking for PhD",
+    "heroImage": "images/hero-desk.png",
+    "marginNoteWord": "assume",
+    "marginNotePrompt": "What if that changes?",
+    "ctfCaption": "Capture the flag",
+    "ctfFlag": "flag{curiosity_verified}",
     "printHeader": "Durjoy Majumdar | AI and security | IIT Patna",
     "bio": [
       "I’m a security researcher and M.Tech student at <a href=\"https://www.iitp.ac.in/\">IIT Patna</a>. I study when we can trust AI to catch security flaws and what changes when attackers have the same tools."
+    ],
+    "deskThoughts": [
+      {
+        "slot": "ai",
+        "title": "AI & trust",
+        "body": "When is an AI reviewer’s judgment worth acting on, and what changes when attackers get better models?",
+        "href": "#research",
+        "cta": "Research questions"
+      },
+      {
+        "slot": "audit",
+        "title": "Papers & audits",
+        "body": "Testing when language models can be trusted to audit smart contracts and find real vulnerabilities.",
+        "href": "#publications",
+        "cta": "Read publications"
+      },
+      {
+        "slot": "chain",
+        "title": "Cross-chain bridges",
+        "body": "Broken verification logic or stolen keys? Studying how cross-chain bridges fail and how AI agents explain exploits.",
+        "href": "#publications",
+        "cta": "See IEEE Access submission"
+      },
+      {
+        "slot": "lock",
+        "title": "Trust & cryptography",
+        "body": "Examining how cryptographic guarantees and trust assumptions hold up under real adversaries.",
+        "href": "#research",
+        "cta": "Research interests"
+      },
+      {
+        "slot": "shield",
+        "title": "CryptoSIM",
+        "body": "Wiring cryptographic primitives together so students can watch data transform at each step.",
+        "href": "#projects",
+        "cta": "Explore projects"
+      }
     ],
     "currentWork": [
       {
@@ -713,8 +766,6 @@
       }
     ],
     "practice": "I play CTFs with Enigma Hunters. I’ve also written challenges for four university events. My favourites involve covert channels, where something that looks completely ordinary carries a second message.",
-    "showCyberArena": false,
-    "showScratchpad": false,
     "news": [
       {
         "date": "Dec 2026",
@@ -789,6 +840,14 @@
       "title": "CTF Player, Team Enigma Hunters",
       "period": "2022 - Present",
       "text": "Competitive capture-the-flag player; top 1% globally on TryHackMe and LetsDefend."
-    }
+    },
+    "keywords": [
+      "blockchain security",
+      "cross-chain bridges",
+      "smart contracts",
+      "LLM security",
+      "agentic AI",
+      "cybersecurity"
+    ]
   }
 }

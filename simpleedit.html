@@ -1,226 +1,898 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex, nofollow">
-<title>Portfolio Editor</title>
+<title>AsokaKrsna — Portfolio Editor</title>
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
 <link rel="icon" href="images/AsokaKrsna.ico" type="image/x-icon">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+(() => {
+  try {
+    const saved = localStorage.getItem('simpleedit-theme');
+    const theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) {}
+})();
+</script>
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  color-scheme:dark;
-  --bg:#0b0f17;--bg-2:#0e131d;--surface:#121926;--surface-2:#182131;--border:#1f2937;--border-strong:#2c3a4f;
-  --text:#e5e9f0;--dim:#9aa6b8;--muted:#6b7a90;--accent:#5eead4;--accent-ink:#04201b;--accent-dim:rgba(94,234,212,.1);
-  --danger:#f87171;--danger-dim:rgba(248,113,113,.12);--warn:#fbbf24;--warn-dim:rgba(251,191,36,.1);--ok:#34d399;
-  --mono:'JetBrains Mono',monospace;--sans:'Inter',system-ui,sans-serif;
-  --r-sm:6px;--r:8px;--r-lg:12px;
-  --control-h:40px;--icon-btn:32px;
-  --sb-thumb:#263245;--sb-thumb-hover:#36465e;
-  --ease:cubic-bezier(.2,.7,.2,1);
-}
-body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;font-size:15px;-webkit-font-smoothing:antialiased}
-a{color:var(--accent)}
-button{font:inherit;cursor:pointer;color:inherit}
-svg{display:block}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-::selection{background:rgba(94,234,212,.25);color:#fff}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans.woff2) format('woff2');font-weight:100 1000;font-display:swap}
+@font-face{font-family:'Plex Mono';src:url(fonts/mono.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Newsreader';src:url(fonts/newsreader.woff2) format('woff2');font-weight:200 800;font-display:swap}
 
-/* scrollbars: thin, dark, rounded, no arrow buttons */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ───────── Dual soothing warm-stone themes ───────── */
+:root,html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f6f3ec;
+  --sidebar:#eeeae0;
+  --surface:#fdfbf7;
+  --surface-2:#f1ede4;
+  --surface-3:#e6e0d4;
+  --topbar:rgba(246,243,236,.92);
+  --border:rgba(31,27,22,.09);
+  --border-strong:rgba(31,27,22,.17);
+  --border-hover:rgba(31,27,22,.28);
+  --text:#1f1b16;
+  --dim:#574f46;
+  --muted:#786f64;
+  --accent:#c44116;
+  --accent-hover:#a83611;
+  --accent-ink:#fdfbf7;
+  --accent-dim:rgba(196,65,22,.09);
+  --accent-ring:rgba(196,65,22,.20);
+  --ok:#257152;
+  --ok-dim:rgba(37,113,82,.10);
+  --warn:#9a5b08;
+  --warn-dim:rgba(154,91,8,.10);
+  --warn-border:rgba(154,91,8,.25);
+  --danger:#b72d28;
+  --danger-dim:rgba(183,45,40,.09);
+  --sb-thumb:rgba(31,27,22,.16);
+  --sb-thumb-hover:rgba(31,27,22,.28);
+  --shadow-sm:0 1px 2px rgba(31,27,22,.05);
+  --shadow-md:0 12px 32px rgba(31,27,22,.10),0 1px 2px rgba(31,27,22,.04);
+  --backdrop:rgba(24,20,15,.36);
+  --select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6.25 8 9.75l3.5-3.5' fill='none' stroke='%23574f46' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sans:'DM Sans',system-ui,-apple-system,sans-serif;
+  --mono:'Plex Mono',ui-monospace,SFMono-Regular,monospace;
+  --serif:'Newsreader',Georgia,serif;
+  --r-xs:4px;--r-sm:6px;--r:8px;--r-lg:12px;--r-xl:16px;
+  --control-h:38px;--icon-btn:30px;
+  --sidebar-w:244px;--preview-w:520px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#171614;
+  --sidebar:#131210;
+  --surface:#1e1c19;
+  --surface-2:#272420;
+  --surface-3:#312d28;
+  --topbar:rgba(23,22,20,.92);
+  --border:rgba(235,229,218,.085);
+  --border-strong:rgba(235,229,218,.15);
+  --border-hover:rgba(235,229,218,.26);
+  --text:#ebe5da;
+  --dim:#a8a093;
+  --muted:#827a6e;
+  --accent:#e0764c;
+  --accent-hover:#eb8760;
+  --accent-ink:#1a130e;
+  --accent-dim:rgba(224,118,76,.13);
+  --accent-ring:rgba(224,118,76,.24);
+  --ok:#58b88a;
+  --ok-dim:rgba(88,184,138,.12);
+  --warn:#e0a546;
+  --warn-dim:rgba(224,165,70,.12);
+  --warn-border:rgba(224,165,70,.28);
+  --danger:#e36f6a;
+  --danger-dim:rgba(227,111,106,.13);
+  --sb-thumb:rgba(235,229,218,.14);
+  --sb-thumb-hover:rgba(235,229,218,.24);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.22);
+  --shadow-md:0 16px 40px rgba(0,0,0,.48),0 1px 2px rgba(0,0,0,.25);
+  --backdrop:rgba(8,7,6,.62);
+  --select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6.25 8 9.75l3.5-3.5' fill='none' stroke='%23a8a093' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+  min-height:100vh;
+  font-size:14.5px;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .18s var(--ease),color .18s var(--ease);
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+svg{display:block;flex-shrink:0}
+code,kbd{font-family:var(--mono)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:var(--accent-ring);color:var(--text)}
+
+/* quiet thin scrollbars */
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent}}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--sb-thumb);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);background-clip:padding-box}
-::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-button{display:none}
 .sidebar::-webkit-scrollbar{width:6px}
 .sidebar::-webkit-scrollbar-thumb{border-width:1px}
 
-/* sign-in */
-#signin{min-height:100vh;display:grid;place-items:center;padding:1.5rem}
-.signin-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:2.25rem 2rem;text-align:center}
-.signin-card h1{font:600 1.05rem var(--mono);color:var(--accent);margin-bottom:.5rem}
-.signin-card p{color:var(--dim);font-size:.9rem;margin-bottom:1.5rem;text-wrap:pretty}
-.gh-btn{display:inline-flex;align-items:center;gap:.6rem;height:44px;background:#f0f6fc;color:#0d1117;border:0;border-radius:var(--r);padding:0 1.2rem;font-weight:600}
-.gh-btn:hover{background:#fff}
-.gh-btn svg{width:18px;height:18px}
-.signin-alt{margin-top:1.1rem;font-size:.8rem;color:var(--muted)}
-.signin-alt button{background:none;border:0;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
-.signin-alt button:hover{color:var(--text)}
-.signin-err{color:var(--danger);font-size:.82rem;margin-top:.8rem;min-height:1em}
+/* keycaps */
+.kbd{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:20px;height:20px;padding:0 5px;
+  border-radius:var(--r-xs);
+  border:1px solid var(--border-strong);
+  background:var(--surface-2);
+  color:var(--muted);
+  font:500 11px/1 var(--mono);
+  letter-spacing:0;
+}
 
-/* top bar */
-#app{display:none}
-.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.6rem;height:52px;padding:0 1rem;background:rgba(11,15,23,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-.topbar .title{font:600 .85rem var(--mono);color:var(--accent);white-space:nowrap}
-.topbar .who{display:flex;align-items:center;gap:.5rem;color:var(--dim);font-size:.82rem;margin-left:.5rem}
-.topbar .who img{width:24px;height:24px;border-radius:50%}
-.topbar .spacer{flex:1}
-.status{display:flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--dim);white-space:nowrap;margin-right:.4rem}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+/* ───────── Sign-in view ───────── */
+#signin{min-height:100vh;display:grid;place-items:center;padding:24px;position:relative}
+.signin-theme-btn{position:fixed;top:16px;right:16px}
+.signin-card{
+  width:100%;max-width:416px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-xl);
+  padding:36px 32px 32px;
+  box-shadow:var(--shadow-md);
+}
+.signin-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.signin-brand .brand-logo{color:var(--accent)}
+.signin-brand span{font-size:15px;font-weight:600;letter-spacing:-.02em}
+.signin-brand small{font:400 12px var(--mono);color:var(--muted);margin-left:auto}
+.signin-card h1{font:500 26px/1.2 var(--serif);letter-spacing:-.025em;color:var(--text);margin-bottom:8px}
+.signin-card p{color:var(--dim);font-size:14px;line-height:1.55;margin-bottom:24px;text-wrap:pretty}
+.gh-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;height:42px;
+  background:var(--text);color:var(--surface);
+  border:0;border-radius:var(--r);padding:0 16px;
+  font-size:14px;font-weight:500;
+  transition:opacity .15s var(--ease),transform .12s var(--ease);
+}
+.gh-btn:hover{opacity:.9}
+.gh-btn:active{transform:scale(.985)}
+.gh-btn svg{width:17px;height:17px}
+.signin-alt{
+  margin-top:16px;padding-top:16px;border-top:1px solid var(--border);
+  font-size:13px;color:var(--dim);text-align:center;line-height:1.5;
+}
+.signin-alt button{
+  color:var(--text);font-weight:500;text-decoration:underline;
+  text-underline-offset:3px;text-decoration-color:var(--accent);
+}
+.signin-alt button:hover{color:var(--accent)}
+.signin-err{color:var(--danger);font-size:13px;margin-top:12px;min-height:18px;text-align:center}
+
+/* ───────── Top bar ───────── */
+#app{display:none;min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:8px;
+  height:52px;padding:0 12px;
+  background:var(--topbar);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.brand-link{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:4px 6px;border-radius:var(--r-sm);
+  color:var(--text);text-decoration:none;white-space:nowrap;
+}
+.brand-link:hover{background:var(--surface-2);text-decoration:none}
+.brand-link .brand-logo{color:var(--accent)}
+.brand-link .brand-name{font-size:14px;font-weight:600;letter-spacing:-.02em}
+.brand-link .brand-sub{font:400 12px var(--mono);color:var(--muted)}
+
+.who{display:flex;align-items:center;gap:6px;margin-left:4px;font-size:12.5px;color:var(--dim)}
+.who img{width:22px;height:22px;border-radius:50%;border:1px solid var(--border)}
+.who .ro-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  height:26px;padding:0 8px;border-radius:var(--r-sm);
+  background:var(--surface-2);border:1px solid var(--border);
+  font:500 12px var(--mono);color:var(--dim);
+}
+
+.cmd-trigger{
+  display:flex;align-items:center;gap:8px;
+  width:clamp(180px,22vw,280px);height:32px;
+  margin-left:8px;padding:0 8px 0 10px;
+  border-radius:var(--r);
+  border:1px solid var(--border-strong);
+  background:var(--surface);
+  color:var(--muted);font-size:13px;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .15s var(--ease),color .15s var(--ease),background-color .15s var(--ease);
+}
+.cmd-trigger:hover{border-color:var(--border-hover);color:var(--dim)}
+.cmd-trigger span.lbl-txt{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd-trigger svg{width:14px;height:14px}
+
+.topbar .spacer{flex:1;min-width:8px}
+.topbar-group{display:flex;align-items:center;gap:4px}
+.divider-v{width:1px;height:18px;background:var(--border-strong);margin:0 4px}
+
+.status-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  height:32px;padding:0 10px;border-radius:var(--r);
+  color:var(--dim);font-size:12.5px;white-space:nowrap;
+  transition:background-color .14s var(--ease),color .14s var(--ease);
+}
+.status-btn:hover{background:var(--surface-2);color:var(--text)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0}
 .dot.dirty{background:var(--warn)}
+.dot.err{background:var(--danger)}
 
-/* buttons: one height scale (32 small / 36 default), consistent radius */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;height:36px;padding:0 .9rem;border-radius:var(--r);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:.85rem;font-weight:500;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
-.btn:hover{background:var(--surface-2);border-color:#3a4a62}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.btn-primary:hover{background:#7ef0dd;border-color:#7ef0dd}
-.btn-danger{color:var(--danger);border-color:transparent;background:transparent}
-.btn-danger:hover{background:var(--danger-dim);border-color:transparent}
-.btn-ghost{background:transparent;border-color:transparent;color:var(--dim)}
-.btn-ghost:hover{color:var(--text);background:var(--surface-2);border-color:transparent}
-.btn-sm{height:32px;padding:0 .75rem;font-size:.8rem}
+.build-pill{
+  display:none;align-items:center;gap:6px;
+  height:28px;padding:0 9px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--surface);
+  font:500 12px var(--mono);color:var(--dim);white-space:nowrap;
+  text-decoration:none;
+}
+.build-pill.show{display:inline-flex}
+.build-pill:hover{border-color:var(--border-hover);color:var(--text);text-decoration:none}
+.build-pill .b-dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.build-pill.running .b-dot{background:var(--warn)}
+.build-pill.success .b-dot{background:var(--ok)}
+.build-pill.failure .b-dot{background:var(--danger)}
 
-/* square icon buttons used for row controls */
-.row-actions{display:flex;gap:2px;flex-shrink:0}
-.icon-btn{display:grid;place-items:center;width:var(--icon-btn);height:var(--icon-btn);border:0;border-radius:var(--r-sm);background:transparent;color:var(--muted);transition:background .12s,color .12s,opacity .12s}
-.icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* ───────── Buttons ───────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:36px;padding:0 13px;
+  border-radius:var(--r);
+  border:1px solid var(--border-strong);
+  background:var(--surface);color:var(--text);
+  font-size:13.5px;font-weight:500;white-space:nowrap;text-decoration:none;
+  box-shadow:var(--shadow-sm);
+  transition:background-color .14s var(--ease),border-color .14s var(--ease),color .14s var(--ease),transform .1s var(--ease);
+}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{background:var(--surface-2);border-color:var(--border-hover);text-decoration:none}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.btn-primary{
+  background:var(--accent);border-color:var(--accent);color:var(--accent-ink);
+  box-shadow:var(--shadow-sm);
+}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink)}
+.btn-active{
+  background:var(--accent-dim);border-color:var(--accent);color:var(--accent);box-shadow:none;
+}
+.btn-active:hover{background:var(--accent-dim);border-color:var(--accent-hover)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--dim);box-shadow:none}
+.btn-ghost:hover:not(:disabled){background:var(--surface-2);color:var(--text);border-color:transparent}
+.btn-danger-ghost{background:transparent;border-color:transparent;color:var(--danger);box-shadow:none}
+.btn-danger-ghost:hover:not(:disabled){background:var(--danger-dim);color:var(--danger)}
+.btn-sm{height:32px;padding:0 10px;font-size:13px}
+.btn-xs{height:26px;padding:0 8px;font-size:12px;border-radius:var(--r-sm)}
+.btn-icon{width:32px;height:32px;padding:0;box-shadow:none}
+
+/* dropdown menu (topbar More) */
+.menu-wrap{position:relative}
+.dropdown{
+  position:absolute;right:0;top:calc(100% + 6px);z-index:80;
+  min-width:196px;padding:4px;
+  background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:var(--r-lg);box-shadow:var(--shadow-md);
+  display:none;flex-direction:column;gap:2px;
+}
+.dropdown.open{display:flex}
+.dropdown button{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;height:34px;padding:0 10px;border-radius:var(--r-sm);
+  color:var(--text);font-size:13px;text-align:left;
+  transition:background-color .12s var(--ease);
+}
+.dropdown button:hover{background:var(--surface-2)}
+.dropdown button span.d-left{display:flex;align-items:center;gap:8px}
+.dropdown button svg{width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dropdown hr{border:0;border-top:1px solid var(--border);margin:4px 6px}
+
+/* row icon actions */
+.row-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.icon-btn{
+  display:grid;place-items:center;
+  width:var(--icon-btn);height:var(--icon-btn);
+  border-radius:var(--r-sm);color:var(--muted);
+  transition:background-color .12s var(--ease),color .12s var(--ease),opacity .12s var(--ease);
+}
+.icon-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .icon-btn:hover{background:var(--surface-2);color:var(--text)}
 .icon-btn.danger:hover{background:var(--danger-dim);color:var(--danger)}
-.icon-btn:disabled{opacity:0;pointer-events:none}
+.icon-btn:disabled{opacity:.18;pointer-events:none}
 
-/* add buttons: quiet text action under a list */
-.add-row{display:inline-flex;align-items:center;gap:.4rem;height:34px;margin-top:.6rem;padding:0 .8rem 0 .6rem;border:1px dashed var(--border-strong);border-radius:var(--r);background:transparent;color:var(--dim);font-size:.84rem;font-weight:500;transition:color .15s,border-color .15s,background .15s}
-.add-row svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.add-row:hover{color:var(--accent);border-color:rgba(94,234,212,.5);background:var(--accent-dim)}
+/* quiet add row button */
+.add-row{
+  display:inline-flex;align-items:center;gap:6px;
+  height:34px;margin-top:10px;padding:0 12px 0 10px;
+  border:1px dashed var(--border-strong);border-radius:var(--r);
+  color:var(--dim);font-size:13px;font-weight:500;
+  transition:color .14s var(--ease),border-color .14s var(--ease),background-color .14s var(--ease);
+}
+.add-row svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.add-row:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-dim)}
 
-/* layout */
-.layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 52px)}
-.layout.with-preview{grid-template-columns:248px minmax(0,1fr) minmax(0,1fr)}
-.sidebar{border-right:1px solid var(--border);padding:1.1rem .75rem 2rem;position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;overflow-x:hidden;background:var(--bg-2)}
-.sidebar .group{font:600 .66rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin:1.5rem .65rem .45rem}
-.sidebar .group:first-child{margin-top:.2rem}
-.sidebar a{display:flex;justify-content:space-between;align-items:center;gap:.5rem;height:34px;padding:0 .65rem;border-radius:var(--r-sm);color:var(--dim);text-decoration:none;font-size:.88rem;transition:background .12s,color .12s}
-.sidebar a:hover{background:var(--surface);color:var(--text)}
-.sidebar a.active{background:var(--accent-dim);color:var(--accent);font-weight:500}
-.sidebar .count{font:500 .7rem var(--mono);color:var(--muted)}
-.sidebar a.active .count{color:var(--accent)}
-.sidebar .warn-badge{font:600 .7rem var(--mono);color:var(--warn)}
-.content{padding:2rem 2.5rem 6rem;max-width:820px;width:100%}
+/* ───────── Workspace grid ───────── */
+.layout{
+  display:grid;
+  grid-template-columns:var(--sidebar-w) minmax(0,1fr);
+  min-height:calc(100vh - 52px);
+}
+.layout.sidebar-collapsed{grid-template-columns:0px minmax(0,1fr)}
+.layout.with-preview{grid-template-columns:var(--sidebar-w) minmax(380px,1fr) 6px var(--preview-w)}
+.layout.with-preview.sidebar-collapsed{grid-template-columns:0px minmax(380px,1fr) 6px var(--preview-w)}
 
-/* panel heading: more space below the rule than inside it */
-.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:2rem}
-.panel-head h2{font:600 1.4rem/1.25 var(--sans);letter-spacing:-.015em;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
-.panel-head p{color:var(--dim);font-size:.9rem;margin-top:.4rem;max-width:65ch;text-wrap:pretty}
-.where{font:500 .68rem var(--mono);padding:.2rem .5rem;border-radius:var(--r-sm);background:var(--surface-2);color:var(--dim);letter-spacing:.02em}
+.sidebar{
+  border-right:1px solid var(--border);
+  padding:12px 10px 32px;
+  position:sticky;top:52px;height:calc(100vh - 52px);
+  overflow-y:auto;overflow-x:hidden;
+  background:var(--sidebar);
+  transition:opacity .16s var(--ease);
+}
+.layout.sidebar-collapsed .sidebar{
+  padding:0;border-right:0;opacity:0;pointer-events:none;overflow:hidden;
+}
+.sidebar .group{
+  font-size:12px;font-weight:500;color:var(--muted);
+  margin:20px 10px 6px;letter-spacing:0;
+}
+.sidebar .group:first-child{margin-top:4px}
+.sidebar a{
+  display:flex;align-items:center;gap:9px;
+  height:34px;padding:0 10px;margin-bottom:2px;
+  border-radius:var(--r);
+  color:var(--dim);text-decoration:none;font-size:13.5px;font-weight:450;
+  transition:background-color .12s var(--ease),color .12s var(--ease);
+}
+.sidebar a svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.sidebar a .nav-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
+.sidebar a.active{background:var(--surface);color:var(--text);font-weight:550;box-shadow:var(--shadow-sm)}
+.sidebar a.active svg{color:var(--accent);opacity:1}
+.sidebar .nav-meta{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sidebar .dirty-pip{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.sidebar .count{font:400 11.5px var(--mono);color:var(--muted)}
+.sidebar .warn-badge{font:600 11px var(--mono);color:var(--warn)}
 
-/* fields: label hugs its control, settings are well apart */
-.field{margin-bottom:1.6rem}
-.field>label,.field .lbl{display:block;font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:.45rem}
-.field small{display:block;color:var(--muted);font-size:.78rem;line-height:1.45;margin-top:.4rem;max-width:65ch}
-.field .lbl+small{margin:-.2rem 0 .55rem}
-.field input[type=text],.field input[type=url],.field input[type=email],.field textarea,.field select{width:100%;min-height:var(--control-h);background:var(--bg-2);border:1px solid var(--border-strong);border-radius:var(--r);color:var(--text);padding:.5rem .75rem;font:inherit;font-size:.92rem;line-height:1.5;transition:border-color .15s,box-shadow .15s}
-.field textarea{resize:vertical;min-height:4.5rem;field-sizing:content;max-height:28rem;overflow-y:auto;min-width:0;max-width:100%}
-.field select{appearance:none;padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%239aa6b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .65rem center;background-size:14px}
-.field input:hover,.field textarea:hover,.field select:hover{border-color:#3a4a62}
-.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.content-wrap{min-width:0;display:flex;justify-content:center}
+.content{width:100%;max-width:820px;padding:28px 32px 96px}
+.layout.with-preview .content{max-width:780px;padding:24px 28px 96px}
+
+/* panel header */
+.panel-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border);
+}
+.panel-head-left{min-width:0}
+.panel-head h2{
+  font:500 24px/1.2 var(--sans);letter-spacing:-.02em;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.panel-head p{color:var(--dim);font-size:13.5px;margin-top:6px;max-width:64ch;text-wrap:pretty}
+.panel-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;padding-top:2px}
+.scope-tags{display:inline-flex;align-items:center;gap:4px}
+.where{
+  font:500 11px/1 var(--mono);padding:4px 7px;border-radius:var(--r-xs);
+  background:var(--surface-2);border:1px solid var(--border);color:var(--muted);
+}
+
+/* list toolbar (filter + expand/collapse) */
+.list-bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.filter-box{
+  position:relative;flex:1;min-width:180px;
+}
+.filter-box svg{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:1.6;pointer-events:none;
+}
+.filter-box input{
+  width:100%;height:34px;padding:0 28px 0 32px;
+  border-radius:var(--r);border:1px solid var(--border-strong);
+  background:var(--surface);color:var(--text);font:inherit;font-size:13px;
+  transition:border-color .14s var(--ease),box-shadow .14s var(--ease);
+}
+.filter-box input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.filter-box input::placeholder{color:var(--muted)}
+.filter-clear{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;display:grid;place-items:center;
+  border-radius:var(--r-xs);color:var(--muted);
+}
+.filter-clear:hover{background:var(--surface-2);color:var(--text)}
+.list-meta{font:400 12px var(--mono);color:var(--muted);margin-left:auto}
+
+/* ───────── Fields ───────── */
+.field{margin-bottom:20px}
+.field>label,.field .lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:550;color:var(--text);margin-bottom:6px}
+.field small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:5px;max-width:65ch}
+.field .lbl+small{margin:-2px 0 8px}
+
+.field input[type=text],
+.field input[type=url],
+.field input[type=email],
+.field textarea,
+.field select{
+  width:100%;min-height:var(--control-h);
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:var(--r);
+  color:var(--text);
+  padding:7px 11px;
+  font:inherit;font-size:14px;line-height:1.5;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .14s var(--ease),box-shadow .14s var(--ease),background-color .14s var(--ease);
+}
+.field textarea{
+  resize:vertical;min-height:76px;
+  field-sizing:content;max-height:28rem;overflow-y:auto;
+  min-width:0;max-width:100%;
+}
+.field select{
+  -webkit-appearance:none;-moz-appearance:none;appearance:none;
+  padding-right:32px;
+  background-image:var(--select-chevron);
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  background-size:15px 15px;
+  cursor:pointer;
+}
+.field select::-ms-expand{display:none}
+.field-seg{
+  display:flex;align-items:center;gap:3px;
+  min-height:var(--control-h);padding:3px;
+  background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--r);
+}
+.field-seg button{
+  flex:1;height:30px;padding:0 10px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:500;color:var(--dim);white-space:nowrap;
+  transition:background-color .13s var(--ease),color .13s var(--ease),box-shadow .13s var(--ease);
+}
+.field-seg button:hover{color:var(--text)}
+.field-seg button.on{
+  background:var(--surface);color:var(--accent);font-weight:600;
+  box-shadow:var(--shadow-sm);
+}
+.field input:hover,.field textarea:hover,.field select:hover{border-color:var(--border-hover)}
+.field input:focus,.field textarea:focus,.field select:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-dim);
+}
 .field input::placeholder,.field textarea::placeholder{color:var(--muted)}
 .field.invalid input,.field.invalid textarea{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn-dim)}
-.check{display:flex;align-items:center;gap:.6rem;font-size:.9rem;color:var(--text);margin-bottom:1.6rem;cursor:pointer;width:fit-content}
-.check input{accent-color:var(--accent);width:16px;height:16px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 1rem}
 
-/* repeatable text rows: input column + fixed action column */
-.strings{display:flex;flex-direction:column;gap:.5rem}
-.string{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;align-items:start}
-.string .row-actions{opacity:.55;transition:opacity .15s}
+.check{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:13.5px;font-weight:500;color:var(--text);
+  margin-bottom:20px;cursor:pointer;user-select:none;
+}
+.check input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+
+/* mini rich-text toolbar for HTML fields */
+.rt-bar{
+  display:flex;align-items:center;gap:2px;flex-wrap:wrap;
+  padding:4px 6px;
+  background:var(--surface-2);
+  border:1px solid var(--border-strong);border-bottom:0;
+  border-radius:var(--r) var(--r) 0 0;
+}
+.rt-bar button{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  height:24px;padding:0 7px;border-radius:var(--r-xs);
+  font-size:12px;font-weight:500;color:var(--dim);
+  transition:background-color .12s var(--ease),color .12s var(--ease);
+}
+.rt-bar button:hover{background:var(--surface);color:var(--text)}
+.rt-bar .rt-hint{margin-left:auto;font:400 11px var(--mono);color:var(--muted)}
+.rt-wrap textarea{border-top-left-radius:0;border-top-right-radius:0}
+.rt-link-pop{
+  display:none;align-items:center;gap:6px;width:100%;
+  margin-top:4px;padding-top:5px;border-top:1px solid var(--border);
+}
+.rt-link-pop.show{display:flex}
+.rt-link-pop input{
+  flex:1;min-height:28px!important;height:28px;padding:0 8px!important;font-size:12.5px!important;
+}
+.rt-preview{
+  margin-top:6px;padding:7px 10px;
+  border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border);
+  font-size:13px;color:var(--dim);line-height:1.5;
+}
+.rt-preview em{font-style:italic;color:var(--text)}
+.rt-preview strong{font-weight:600;color:var(--text)}
+.rt-preview a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+/* interactive tag chips input */
+.chips-box{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  min-height:var(--control-h);padding:5px 8px;
+  background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r);
+  box-shadow:var(--shadow-sm);cursor:text;
+  transition:border-color .14s var(--ease),box-shadow .14s var(--ease);
+}
+.chips-box:hover{border-color:var(--border-hover)}
+.chips-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  height:24px;padding:0 6px 0 8px;
+  border-radius:var(--r-sm);
+  background:var(--surface-2);border:1px solid var(--border);
+  font-size:12.5px;color:var(--text);
+}
+.chip button{
+  display:grid;place-items:center;width:16px;height:16px;border-radius:3px;
+  color:var(--muted);font-size:13px;line-height:1;
+}
+.chip button:hover{background:var(--danger-dim);color:var(--danger)}
+.chips-input{
+  flex:1;min-width:110px;border:0!important;background:transparent!important;
+  box-shadow:none!important;min-height:24px!important;height:24px!important;
+  padding:0 4px!important;font-size:13.5px!important;
+}
+.chips-input:focus{outline:none;box-shadow:none!important}
+
+/* repeatable string rows */
+.strings{display:flex;flex-direction:column;gap:8px}
+.string{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+.string .row-actions{opacity:.55;min-height:var(--control-h);align-items:center;transition:opacity .14s var(--ease)}
 .string:hover .row-actions,.string:focus-within .row-actions{opacity:1}
-.field .string input,.field .string textarea{min-width:0}
 .field .string textarea{min-height:var(--control-h);resize:none}
-.string .row-actions{min-height:var(--control-h);align-items:center}
-.string.multi .row-actions{padding-top:0}
 
-/* collapsible entries: flat rows, one border, no nested boxes */
-.items{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;background:var(--surface)}
-.items:has(.empty){border-style:dashed;background:transparent}
-.empty{color:var(--muted);font-size:.88rem;padding:1rem}
-.item{border-top:1px solid var(--border)}
+/* ───────── Collapsible item list (with drag reorder) ───────── */
+.items{
+  display:flex;flex-direction:column;
+  border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;background:var(--surface);
+  box-shadow:var(--shadow-sm);
+}
+.items:has(.empty){border-style:dashed;background:transparent;box-shadow:none}
+.empty{color:var(--muted);font-size:13.5px;padding:20px;text-align:center}
+
+.item{border-top:1px solid var(--border);position:relative;transition:background-color .12s var(--ease)}
 .item:first-child{border-top:0}
-.item-head{display:flex;align-items:center;gap:.65rem;min-height:52px;padding:.5rem .5rem .5rem .9rem;cursor:pointer;user-select:none;transition:background .12s}
-.item-head:hover{background:var(--surface-2)}
-.item-head .chev{color:var(--muted);transition:transform .18s var(--ease),color .15s;flex-shrink:0}
-.item-head .chev svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.item.open .item-head .chev{transform:rotate(90deg);color:var(--accent)}
-.item-head .t{flex:1;min-width:0;font-size:.93rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item-head .sub{font:500 .74rem var(--mono);color:var(--muted);white-space:nowrap}
-.item-head .pill{font:600 .66rem var(--mono);padding:.15rem .45rem;border-radius:var(--r-sm);background:var(--surface-2);color:var(--dim);white-space:nowrap}
-.item-head .pill.off{color:var(--muted);text-decoration:line-through}
-.item-head .row-actions{opacity:0;transition:opacity .15s}
-.item-head:hover .row-actions,.item-head:focus-within .row-actions,.item.open>.item-head .row-actions{opacity:1}
-.item.open>.item-head{background:var(--surface-2)}
-.item-body{display:none;padding:1.4rem 1.25rem .2rem 2.5rem;background:var(--bg-2);border-top:1px solid var(--border)}
-.item.open>.item-body{display:block}
-.item-body .field:last-child{margin-bottom:1.2rem}
-/* nested lists inside an entry stay flat */
-.item-body .items{background:var(--bg)}
+.item.is-hidden{display:none}
+.item.dragging{opacity:.42}
+.item.drop-before::before{
+  content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--accent);z-index:4;
+}
+.item.drop-after::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);z-index:4;
+}
 
-.banner{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.8rem 1rem;border-radius:var(--r);margin-bottom:1.5rem;font-size:.88rem}
-.banner.warn{background:var(--warn-dim);border:1px solid rgba(251,191,36,.28);color:#fde68a}
-.banner.info{background:var(--accent-dim);border:1px solid rgba(94,234,212,.22);color:#b8fbef}
+.item-head{
+  display:flex;align-items:center;gap:8px;
+  min-height:50px;padding:6px 8px 6px 8px;
+  cursor:pointer;user-select:none;
+  transition:background-color .12s var(--ease);
+}
+.item-head:hover{background:var(--surface-2)}
+.item.open>.item-head{background:var(--surface-2)}
+
+.drag-handle{
+  display:grid;place-items:center;width:22px;height:28px;
+  color:var(--muted);cursor:grab;border-radius:var(--r-xs);
+  opacity:.35;flex-shrink:0;
+  transition:opacity .12s var(--ease),color .12s var(--ease);
+}
+.item-head:hover .drag-handle,.item.open>.item-head .drag-handle{opacity:.85}
+.drag-handle:active{cursor:grabbing;color:var(--accent)}
+.drag-handle svg{width:14px;height:14px;fill:currentColor}
+
+.item-head .chev{color:var(--muted);transition:transform .16s var(--ease),color .14s var(--ease);flex-shrink:0}
+.item-head .chev svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.item.open>.item-head .chev{transform:rotate(90deg);color:var(--accent)}
+
+.item-dirty{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.item-head .t{
+  flex:1;min-width:0;font-size:14px;font-weight:500;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.item-head .sub{font:400 12px var(--mono);color:var(--muted);white-space:nowrap}
+.item-head .pill{
+  font:500 11px var(--mono);padding:3px 7px;border-radius:var(--r-xs);
+  background:var(--surface-2);border:1px solid var(--border);color:var(--dim);
+  white-space:nowrap;
+}
+.item.open>.item-head .pill{background:var(--surface)}
+.vis-toggle{
+  font:500 11px var(--mono);padding:3px 7px;border-radius:var(--r-xs);
+  border:1px solid var(--border);background:var(--surface-2);color:var(--ok);
+  white-space:nowrap;
+  transition:border-color .12s var(--ease),background-color .12s var(--ease),color .12s var(--ease);
+}
+.vis-toggle.off{color:var(--muted);text-decoration:line-through}
+.vis-toggle:hover{border-color:var(--border-hover);background:var(--surface)}
+
+.item-head .row-actions{opacity:0;transition:opacity .12s var(--ease)}
+.item-head:hover .row-actions,.item-head:focus-within .row-actions,.item.open>.item-head .row-actions{opacity:1}
+
+.item-body{
+  display:none;
+  padding:20px 20px 6px 38px;
+  background:var(--bg);
+  border-top:1px solid var(--border);
+}
+.item.open>.item-body{display:block}
+.item-body .field:last-child{margin-bottom:16px}
+.item-body .items{background:var(--surface)}
+
+/* ───────── Banners & Dashboard ───────── */
+.banner{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 14px;border-radius:var(--r-lg);margin-bottom:20px;font-size:13.5px;
+}
+.banner.warn{background:var(--warn-dim);border:1px solid var(--warn-border);color:var(--text)}
+.banner.info{background:var(--surface);border:1px solid var(--border-strong);color:var(--dim)}
 .banner .spacer{flex:1}
 
-/* dashboard */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:2rem}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem}
-.card h3{font-size:.95rem;font-weight:600;margin-bottom:.35rem}
-.card p{color:var(--dim);font-size:.86rem;margin-bottom:1rem;text-wrap:pretty}
-.card .btn+.btn{margin-left:.35rem}
-.warnings li{list-style:none;padding:.6rem .8rem;border-left:2px solid var(--warn);background:var(--warn-dim);border-radius:0 var(--r-sm) var(--r-sm) 0;margin-bottom:.4rem;font-size:.86rem;cursor:pointer}
-.warnings li:hover{filter:brightness(1.15)}
-.warnings .ok{border-color:var(--ok);background:rgba(52,211,153,.08);cursor:default}
+.quick-strip{margin-bottom:24px}
+.section-kicker{font-size:12.5px;font-weight:550;color:var(--muted);margin-bottom:10px}
+.quick-grid{display:flex;flex-wrap:wrap;gap:8px}
+.quick-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  height:36px;padding:0 13px;border-radius:var(--r);
+  background:var(--surface);border:1px solid var(--border-strong);
+  color:var(--text);font-size:13.5px;font-weight:500;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .14s var(--ease),background-color .14s var(--ease),color .14s var(--ease),transform .1s var(--ease);
+}
+.quick-btn svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quick-btn:hover{border-color:var(--accent);background:var(--accent-dim)}
+.quick-btn:active{transform:scale(.98)}
 
-/* preview */
-.preview{border-left:1px solid var(--border);position:sticky;top:52px;height:calc(100vh - 52px);display:none;flex-direction:column;background:var(--bg-2)}
+.stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:14px 16px;text-align:left;box-shadow:var(--shadow-sm);
+  transition:border-color .14s var(--ease),background-color .14s var(--ease);
+}
+.stat-card:hover{border-color:var(--border-hover);background:var(--surface-2)}
+.stat-num{font:500 26px/1.1 var(--sans);letter-spacing:-.02em;color:var(--text);margin-bottom:4px}
+.stat-lbl{font-size:12.5px;color:var(--muted)}
+
+.dash-changes{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  margin-bottom:24px;overflow:hidden;box-shadow:var(--shadow-sm);
+}
+.dash-changes-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 16px;border-bottom:1px solid var(--border);background:var(--surface-2);
+}
+.dash-changes-head h3{font-size:14px;font-weight:600}
+.dash-changes-list{max-height:260px;overflow-y:auto}
+.change-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;border-top:1px solid var(--border);font-size:13px;
+}
+.change-row:first-child{border-top:0}
+.change-path{font:500 12px var(--mono);color:var(--accent);white-space:nowrap}
+.change-val{flex:1;min-width:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.change-acts{display:flex;gap:4px;flex-shrink:0}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:24px}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:18px;box-shadow:var(--shadow-sm);
+}
+.card h3{font-size:14.5px;font-weight:600;margin-bottom:6px}
+.card p{color:var(--dim);font-size:13px;line-height:1.5;margin-bottom:14px;text-wrap:pretty}
+.card-actions{display:flex;flex-wrap:wrap;gap:6px}
+
+.warnings{display:flex;flex-direction:column;gap:6px}
+.warnings li{
+  list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;border-radius:var(--r);
+  border:1px solid var(--warn-border);background:var(--warn-dim);
+  color:var(--text);font-size:13.5px;cursor:pointer;
+  transition:border-color .14s var(--ease),background-color .14s var(--ease);
+}
+.warnings li:hover{border-color:var(--warn)}
+.warnings li.ok{
+  border-color:var(--border);background:var(--surface);color:var(--ok);cursor:default;
+}
+
+/* ───────── Resizable Live Preview ───────── */
+.resizer{
+  display:none;cursor:col-resize;position:relative;
+  background:transparent;user-select:none;
+}
+.layout.with-preview .resizer{display:block}
+.resizer::before{
+  content:'';position:absolute;inset:0 2px;background:var(--border);
+  transition:background-color .14s var(--ease);
+}
+.resizer:hover::before,.resizer.active::before{background:var(--accent)}
+
+.preview{
+  position:sticky;top:52px;height:calc(100vh - 52px);
+  display:none;flex-direction:column;
+  background:var(--sidebar);overflow:hidden;
+}
 .layout.with-preview .preview{display:flex}
-.preview-head{display:flex;gap:.3rem;align-items:center;padding:.5rem .6rem;border-bottom:1px solid var(--border)}
+.preview-head{
+  display:flex;gap:8px;align-items:center;flex-wrap:nowrap;
+  height:48px;padding:0 10px;
+  border-bottom:1px solid var(--border);background:var(--surface);
+  flex-shrink:0;
+}
 .preview-head .spacer{flex:1}
-.seg{display:inline-flex;padding:2px;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r)}
-.seg button{border:0;background:transparent;color:var(--dim);height:28px;padding:0 .75rem;font-size:.8rem;border-radius:var(--r-sm)}
+.seg{
+  display:inline-flex;padding:2px;gap:2px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);
+}
+.seg button{
+  height:26px;padding:0 9px;font-size:12px;font-weight:500;
+  color:var(--dim);border-radius:var(--r-sm);white-space:nowrap;
+  transition:background-color .12s var(--ease),color .12s var(--ease);
+}
 .seg button:hover{color:var(--text)}
-.seg button.on{background:var(--surface-2);color:var(--text)}
-.preview iframe{flex:1;border:0;background:#fff;width:100%}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm)}
 
-/* modals and toast */
-.modal-bg{position:fixed;inset:0;background:rgba(3,6,12,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:1rem}
+.preview-stage{
+  flex:1;position:relative;overflow:hidden;
+  display:flex;justify-content:center;align-items:flex-start;
+  background:var(--bg);
+}
+.preview-frame-shell{
+  width:100%;height:100%;position:relative;overflow:hidden;
+  background:#fbf9f3;
+}
+.preview-stage.mobile-mode{padding:16px 12px;overflow:auto}
+.preview-stage.mobile-mode .preview-frame-shell{
+  width:390px;max-width:100%;height:calc(100vh - 132px);min-height:560px;
+  border-radius:var(--r-lg);border:1px solid var(--border-strong);box-shadow:var(--shadow-md);
+}
+.preview-frame-shell iframe{
+  border:0;width:100%;height:100%;display:block;transform-origin:0 0;background:#fbf9f3;
+}
+body.resizing-split iframe{pointer-events:none}
+
+/* ───────── Modals, Command Palette & Toast ───────── */
+.modal-bg{
+  position:fixed;inset:0;background:var(--backdrop);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;
+  z-index:100;padding:16px;
+}
 .modal-bg.show{display:flex}
-.modal{width:100%;max-width:640px;max-height:85vh;overflow:auto;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:1.5rem}
-.modal h3{font-size:1.1rem;margin-bottom:1rem}
-.modal .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.25rem}
+.modal{
+  width:100%;max-width:660px;max-height:86vh;overflow:auto;
+  background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:var(--r-xl);padding:24px;box-shadow:var(--shadow-md);
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.modal h3{font-size:17px;font-weight:600;letter-spacing:-.015em}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .modal .field{margin-bottom:0}
-.diff{font:400 .78rem/1.55 var(--mono);background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:.7rem .8rem;max-height:40vh;overflow:auto}
-.diff div{white-space:pre-wrap;word-break:break-word;padding:.1rem 0}
-.diff .k{color:var(--accent)}
-.diff .del{color:var(--danger)}
-.diff .add{color:var(--ok)}
-textarea.json{width:100%;height:55vh;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:var(--r);font:400 .78rem/1.55 var(--mono);padding:.75rem;resize:vertical}
-.toast{position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%) translateY(calc(100% + 2rem));opacity:0;pointer-events:none;background:var(--surface-2);border:1px solid var(--border-strong);padding:.7rem 1.1rem;border-radius:var(--r);font-size:.88rem;z-index:200;transition:transform .25s var(--ease),opacity .2s;max-width:90vw}
+
+.diff{
+  font:400 12.5px/1.6 var(--mono);
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+  padding:10px 12px;max-height:40vh;overflow:auto;
+}
+.diff-item{padding:6px 0;border-top:1px solid var(--border)}
+.diff-item:first-child{border-top:0;padding-top:0}
+.diff-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.diff .k{color:var(--accent);font-weight:500}
+.diff .del{color:var(--danger);white-space:pre-wrap;word-break:break-word}
+.diff .add{color:var(--ok);white-space:pre-wrap;word-break:break-word}
+
+textarea.code-area{
+  width:100%;height:48vh;min-height:200px;
+  background:var(--bg);color:var(--text);
+  border:1px solid var(--border-strong);border-radius:var(--r);
+  font:400 12.5px/1.55 var(--mono);padding:12px;resize:vertical;
+}
+textarea.code-area:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.bib-preview{
+  margin-top:12px;padding:12px;border-radius:var(--r);
+  background:var(--bg);border:1px solid var(--border);
+  font-size:13px;line-height:1.5;color:var(--dim);display:none;
+}
+.bib-preview.show{display:block}
+.bib-preview strong{color:var(--text)}
+
+/* Command palette */
+#cmd-modal{align-items:flex-start;padding-top:min(12vh,96px)}
+.cmd-dialog{
+  width:100%;max-width:560px;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:var(--r-xl);box-shadow:var(--shadow-md);
+}
+.cmd-head{
+  display:flex;align-items:center;gap:10px;
+  padding:0 14px;height:48px;border-bottom:1px solid var(--border);
+}
+.cmd-head svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:1.6}
+.cmd-head input{
+  flex:1;height:100%;border:0;background:transparent;color:var(--text);
+  font:inherit;font-size:14.5px;
+}
+.cmd-head input:focus{outline:none}
+.cmd-head input::placeholder{color:var(--muted)}
+.cmd-list{max-height:56vh;overflow-y:auto;padding:6px}
+.cmd-group{font-size:11.5px;font-weight:500;color:var(--muted);padding:8px 10px 4px}
+.cmd-opt{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;padding:8px 10px;border-radius:var(--r);
+  text-align:left;color:var(--text);font-size:13.5px;
+  transition:background-color .08s var(--ease);
+}
+.cmd-opt .cmd-main{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.cmd-opt .cmd-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd-opt .cmd-sub{font:400 11.5px var(--mono);color:var(--muted);white-space:nowrap;flex-shrink:0}
+.cmd-opt.active,.cmd-opt:hover{background:var(--surface-2)}
+.cmd-opt.active .cmd-title{color:var(--accent)}
+.cmd-empty{padding:24px;text-align:center;color:var(--muted);font-size:13.5px}
+.cmd-foot{
+  display:flex;align-items:center;gap:14px;
+  padding:8px 14px;border-top:1px solid var(--border);
+  background:var(--surface-2);font-size:12px;color:var(--muted);
+}
+.cmd-foot span{display:inline-flex;align-items:center;gap:5px}
+
+/* Toast with optional action (Undo!) */
+.toast{
+  position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%) translateY(calc(100% + 28px));
+  opacity:0;pointer-events:none;
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--border-strong);border-radius:var(--r-lg);
+  padding:10px 14px;font-size:13.5px;
+  box-shadow:var(--shadow-md);z-index:200;max-width:92vw;
+  transition:transform .22s var(--ease),opacity .18s var(--ease);
+}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto}
-.toast.ok{border-color:rgba(52,211,153,.6)}
-.toast.err{border-color:rgba(248,113,113,.6)}
+.toast.ok{border-color:var(--ok)}
+.toast.err{border-color:var(--danger)}
+.toast-act{
+  font-weight:600;color:var(--accent);padding:2px 6px;border-radius:var(--r-xs);
+}
+.toast-act:hover{background:var(--accent-dim)}
 
-/* touch: row controls always visible */
-@media (hover:none){.item-head .row-actions,.string .row-actions{opacity:1}}
-
-.menu-btn{display:none}
-@media (max-width:860px){
-  .layout,.layout.with-preview{grid-template-columns:minmax(0,1fr)}
-  .sidebar{position:fixed;left:0;top:52px;width:272px;z-index:40;transform:translateX(-100%);transition:transform .22s var(--ease);box-shadow:none}
-  .sidebar.open{transform:none;box-shadow:16px 0 40px rgba(0,0,0,.5)}
-  .menu-btn{display:inline-flex}
-  .content{padding:1.25rem 1rem 5rem}
-  .panel-head{margin-bottom:1.5rem}
-  .item-body{padding:1.1rem .9rem .1rem}
-  .item-head .sub,.item-head .pill{display:none}
-  .item-head{padding-left:.75rem;gap:.5rem}
-  :root{--icon-btn:30px}
-  .row-actions{gap:0}
-  .preview{position:fixed;inset:52px 0 0 0;z-index:45;background:var(--bg)}
-  .topbar{gap:.4rem;padding:0 .6rem}
-  .topbar .who span,.status span{display:none}
-  .hide-sm{display:none}
+/* touch & mobile */
+@media (hover:none){.item-head .row-actions,.string .row-actions,.drag-handle{opacity:1}}
+@media (max-width:960px){
+  .layout,.layout.with-preview,.layout.sidebar-collapsed,.layout.with-preview.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
+  .resizer{display:none!important}
+  .sidebar{
+    position:fixed;left:0;top:52px;width:272px;z-index:45;
+    transform:translateX(-100%);opacity:1!important;pointer-events:auto!important;
+    padding:12px 10px 32px!important;border-right:1px solid var(--border)!important;
+    transition:transform .22s var(--ease);box-shadow:none;
+  }
+  .sidebar.open{transform:none;box-shadow:var(--shadow-md)}
+  .content,.layout.with-preview .content{padding:20px 16px 84px}
+  .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item-body{padding:16px 14px 4px}
+  .item-head .sub,.vis-toggle{display:none}
+  .preview{position:fixed;inset:52px 0 0 0;z-index:46}
+  .cmd-trigger{width:36px;padding:0;justify-content:center}
+  .cmd-trigger .lbl-txt,.cmd-trigger .kbd{display:none}
+  .hide-sm{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -229,80 +901,202 @@ textarea.json{width:100%;height:55vh;background:var(--bg);color:var(--text);bord
 
 <!-- ───────── Sign in ───────── -->
 <div id="signin">
+  <button class="btn btn-ghost btn-icon signin-theme-btn" type="button" onclick="App.toggleTheme()" title="Switch light / dark theme" aria-label="Switch theme" data-theme-icon></button>
   <div class="signin-card">
-    <h1>[ portfolio editor ]</h1>
-    <p>Sign in with the GitHub account that owns the site repository. Your token stays in this browser tab only.</p>
+    <div class="signin-brand">
+      <svg class="brand-logo" viewBox="0 0 100 100" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M74 10 C55 28 36 48 22 65 C35 55 49 43 60 32 C58 37 56 42 55 47 L63 43 C66 32 70 20 74 10 Z"/><path d="M8 86 C30 67 60 48 92 35 C63 43 32 61 8 86 Z"/><path d="M53 56 C52 70 59 79 73 77 C64 73 60 64 61 52 Z"/></svg>
+      <span>AsokaKrsna</span>
+      <small>Publishing desk</small>
+    </div>
+    <h1>Portfolio editor</h1>
+    <p>Sign in with your GitHub account to edit, preview, and publish changes across your Academic site, Nerd Mode, and CV. Your token stays in this browser tab only.</p>
     <button class="gh-btn" id="gh-login" type="button">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
       Sign in with GitHub
     </button>
     <div class="signin-err" id="signin-err"></div>
-    <div class="signin-alt">or <button type="button" id="offline-btn">open read-only</button> (edit, preview and download JSON without committing)</div>
+    <div class="signin-alt">Or <button type="button" id="offline-btn">open in read-only mode</button> to edit, preview, and export JSON locally.</div>
   </div>
 </div>
 
-<!-- ───────── App ───────── -->
+<!-- ───────── App Shell ───────── -->
 <div id="app">
-  <div class="topbar">
-    <button class="btn btn-ghost btn-sm menu-btn" id="menu-btn" type="button" aria-label="Sections">☰</button>
-    <div class="title">┌─[ editor ]</div>
-    <div class="who" id="who"></div>
+  <header class="topbar">
+    <button class="btn btn-ghost btn-icon" id="sidebar-btn" type="button" title="Toggle sidebar" aria-label="Toggle sidebar">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg>
+    </button>
+    <a class="brand-link" href="#dashboard" onclick="event.preventDefault();App.show('dashboard')">
+      <svg class="brand-logo" viewBox="0 0 100 100" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M74 10 C55 28 36 48 22 65 C35 55 49 43 60 32 C58 37 56 42 55 47 L63 43 C66 32 70 20 74 10 Z"/><path d="M8 86 C30 67 60 48 92 35 C63 43 32 61 8 86 Z"/><path d="M53 56 C52 70 59 79 73 77 C64 73 60 64 61 52 Z"/></svg>
+      <span class="brand-name">AsokaKrsna</span>
+      <span class="brand-sub hide-sm">/ editor</span>
+    </a>
+    <div class="who hide-sm" id="who"></div>
+
+    <button class="cmd-trigger" type="button" onclick="App.openPalette()" title="Quick jump and search (Ctrl+K)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+      <span class="lbl-txt">Jump to section or item…</span>
+      <kbd class="kbd">Ctrl K</kbd>
+    </button>
+
     <div class="spacer"></div>
-    <div class="status"><span class="dot" id="dot"></span><span id="status-msg">Up to date</span></div>
-    <button class="btn btn-ghost btn-sm hide-sm" type="button" onclick="App.showJSON()">{ } JSON</button>
-    <button class="btn btn-ghost btn-sm hide-sm" type="button" onclick="App.download()">↓ JSON</button>
-    <button class="btn btn-sm" type="button" id="preview-btn" onclick="App.togglePreview()">Preview</button>
-    <button class="btn btn-primary btn-sm" type="button" id="publish-btn" onclick="App.openPublish()">Publish</button>
-  </div>
+
+    <div class="topbar-group">
+      <button class="btn btn-ghost btn-icon hide-sm" id="undo-btn" type="button" onclick="App.undo()" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+        <svg viewBox="0 0 16 16"><path d="M4.5 6.5h5a3.5 3.5 0 1 1 0 7H7"/><path d="M7 4 4.5 6.5 7 9"/></svg>
+      </button>
+      <button class="btn btn-ghost btn-icon hide-sm" id="redo-btn" type="button" onclick="App.redo()" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>
+        <svg viewBox="0 0 16 16"><path d="M11.5 6.5h-5a3.5 3.5 0 1 0 0 7H9"/><path d="M9 4l2.5 2.5L9 9"/></svg>
+      </button>
+      <a class="build-pill hide-sm" id="build-pill" href="https://github.com/AsokaKrsna/asokakrsna.github.io/actions" target="_blank" rel="noopener">
+        <span class="b-dot"></span><span id="build-pill-txt">Build</span>
+      </a>
+      <button class="status-btn" type="button" onclick="App.openPublish()" title="View changes (Ctrl+S)">
+        <span class="dot" id="dot"></span>
+        <span id="status-msg" class="hide-sm">Up to date</span>
+      </button>
+      <span class="divider-v hide-sm"></span>
+      <button class="btn btn-ghost btn-icon" type="button" onclick="App.toggleTheme()" title="Switch Warm Paper / Warm Espresso theme" aria-label="Switch theme" data-theme-icon></button>
+      <div class="menu-wrap">
+        <button class="btn btn-ghost btn-icon" id="more-btn" type="button" onclick="App.toggleMore(event)" title="JSON and tools" aria-label="More tools" aria-expanded="false">
+          <svg viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8" r="1.1" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <div class="dropdown" id="more-menu" role="menu">
+          <button type="button" onclick="App.closeMore();App.showJSON()"><span class="d-left"><svg viewBox="0 0 16 16"><path d="M5.5 3.5C4.5 3.5 4 4 4 5v2c0 .6-.4 1-1 1 .6 0 1 .4 1 1v2c0 1 .5 1.5 1.5 1.5M10.5 3.5c1 0 1.5.5 1.5 1.5v2c0 .6.4 1 1 1-.6 0-1 .4-1 1v2c0 1-.5 1.5-1.5 1.5"/></svg>View / import JSON</span></button>
+          <button type="button" onclick="App.closeMore();App.download()"><span class="d-left"><svg viewBox="0 0 16 16"><path d="M8 2.5v7.5M5 7.5 8 10.5 11 7.5M3 13h10"/></svg>Download JSON</span></button>
+          <hr>
+          <button type="button" onclick="App.closeMore();App.openBibtex()"><span class="d-left"><svg viewBox="0 0 16 16"><path d="M4 3h8v10H4zM6 6h4M6 8.5h4M6 11h2.5"/></svg>Paste BibTeX paper</span></button>
+          <button type="button" onclick="App.closeMore();App.togglePreview()"><span class="d-left"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M9 3v10"/></svg>Toggle preview</span><kbd class="kbd">Ctrl \</kbd></button>
+        </div>
+      </div>
+      <button class="btn btn-sm" type="button" id="preview-btn" onclick="App.togglePreview()" title="Toggle live preview (Ctrl+\)">Preview</button>
+      <button class="btn btn-primary btn-sm" type="button" id="publish-btn" onclick="App.openPublish()" title="Review and publish changes (Ctrl+S)">Publish</button>
+    </div>
+  </header>
+
   <div class="layout" id="layout">
-    <nav class="sidebar" id="sidebar"></nav>
-    <div class="content" id="content"></div>
-    <aside class="preview" id="preview">
+    <nav class="sidebar" id="sidebar" aria-label="Editor sections"></nav>
+    <div class="content-wrap">
+      <main class="content" id="content"></main>
+    </div>
+    <div class="resizer" id="resizer" title="Drag to resize preview"></div>
+    <aside class="preview" id="preview" aria-label="Live preview">
       <div class="preview-head">
         <div class="seg" id="preview-seg">
           <button type="button" class="on" data-page="index.html">Academic</button>
           <button type="button" data-page="nerd.html">Nerd</button>
         </div>
+        <div class="seg" id="viewport-seg">
+          <button type="button" class="on" data-vp="desktop">Desktop</button>
+          <button type="button" data-vp="mobile">Mobile</button>
+        </div>
         <div class="spacer"></div>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="App.reloadPreview()">↻</button>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="App.togglePreview()">✕</button>
+        <button class="btn btn-ghost btn-xs" id="sync-btn" type="button" onclick="App.togglePreviewSync()" title="Auto-scroll preview to the active section">Sync on</button>
+        <button class="btn btn-ghost btn-icon" type="button" onclick="App.reloadPreview()" title="Reload preview" aria-label="Reload preview">
+          <svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.4-3.5M13 2.5v2.5h-2.5"/></svg>
+        </button>
+        <a class="btn btn-ghost btn-icon" id="preview-open-tab" href="index.html" target="_blank" rel="noopener" title="Open page in new tab" aria-label="Open in new tab">
+          <svg viewBox="0 0 16 16"><path d="M6.5 3.5H3.5v9h9v-3M9.5 2.5h4v4M13.5 2.5 7.5 8.5"/></svg>
+        </a>
+        <button class="btn btn-ghost btn-icon" type="button" onclick="App.togglePreview()" title="Close preview" aria-label="Close preview">
+          <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
       </div>
-      <iframe id="preview-frame" title="Live preview"></iframe>
+      <div class="preview-stage" id="preview-stage">
+        <div class="preview-frame-shell" id="preview-shell">
+          <iframe id="preview-frame" title="Live preview"></iframe>
+        </div>
+      </div>
     </aside>
   </div>
 </div>
 
-<!-- Publish modal -->
-<div class="modal-bg" id="publish-modal">
+<!-- ───────── Command Palette (Ctrl+K) ───────── -->
+<div class="modal-bg" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick jump">
+  <div class="cmd-dialog">
+    <div class="cmd-head">
+      <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+      <input type="text" id="cmd-input" placeholder="Jump to section, paper, project, or action…" autocomplete="off" spellcheck="false">
+      <kbd class="kbd">Esc</kbd>
+    </div>
+    <div class="cmd-list" id="cmd-list"></div>
+    <div class="cmd-foot">
+      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> navigate</span>
+      <span><kbd class="kbd">↵</kbd> open</span>
+      <span><kbd class="kbd">Esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── Publish modal ───────── -->
+<div class="modal-bg" id="publish-modal" role="dialog" aria-modal="true" aria-label="Publish changes">
   <div class="modal">
-    <h3>Publish changes</h3>
+    <div class="modal-head">
+      <h3 id="publish-title">Review and publish</h3>
+      <button class="btn btn-ghost btn-icon" type="button" onclick="App.closeModal('publish-modal')" aria-label="Close">
+        <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
     <div id="publish-body"></div>
-    <div class="field" style="margin-top:.9rem"><label for="commit-msg">Commit message</label><input type="text" id="commit-msg"></div>
+    <div class="field" id="commit-msg-wrap" style="margin-top:16px">
+      <label for="commit-msg">Commit message</label>
+      <input type="text" id="commit-msg">
+    </div>
     <div class="actions">
       <button class="btn" type="button" onclick="App.closeModal('publish-modal')">Cancel</button>
+      <button class="btn" type="button" id="publish-dl-btn" onclick="App.download()" style="display:none">Download JSON</button>
       <button class="btn btn-primary" type="button" id="commit-btn" onclick="App.commit()">Commit to GitHub</button>
     </div>
   </div>
 </div>
-<!-- JSON modal -->
-<div class="modal-bg" id="json-modal">
+
+<!-- ───────── JSON View / Import modal ───────── -->
+<div class="modal-bg" id="json-modal" role="dialog" aria-modal="true" aria-label="Raw JSON">
   <div class="modal">
-    <h3>Raw JSON</h3>
-    <textarea class="json" id="json-area" readonly></textarea>
+    <div class="modal-head">
+      <h3>Portfolio JSON</h3>
+      <button class="btn btn-ghost btn-icon" type="button" onclick="App.closeModal('json-modal')" aria-label="Close">
+        <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <p style="font-size:13px;color:var(--dim);margin-bottom:10px">Copy the current data, or paste edited JSON below and apply it directly to the workspace.</p>
+    <textarea class="code-area" id="json-area" spellcheck="false"></textarea>
+    <div id="json-err" style="color:var(--danger);font-size:12.5px;margin-top:8px;min-height:18px"></div>
     <div class="actions">
       <button class="btn" type="button" onclick="App.closeModal('json-modal')">Close</button>
-      <button class="btn btn-primary" type="button" onclick="App.copyJSON()">Copy</button>
+      <button class="btn" type="button" onclick="App.copyJSON()">Copy JSON</button>
+      <button class="btn btn-primary" type="button" onclick="App.applyJSON()">Apply pasted JSON</button>
     </div>
   </div>
 </div>
+
+<!-- ───────── Paste BibTeX modal ───────── -->
+<div class="modal-bg" id="bib-modal" role="dialog" aria-modal="true" aria-label="Import BibTeX">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Add publication from BibTeX</h3>
+      <button class="btn btn-ghost btn-icon" type="button" onclick="App.closeModal('bib-modal')" aria-label="Close">
+        <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <p style="font-size:13px;color:var(--dim);margin-bottom:10px">Paste a BibTeX entry (from Google Scholar, IEEE Xplore, Springer, or arXiv) to pre-fill title, authors, venue, year, and DOI.</p>
+    <textarea class="code-area" id="bib-area" style="height:210px;min-height:160px" placeholder="@inproceedings{majumdar2026...&#10;  author = {Durjoy Majumdar and ...},&#10;  title  = {...},&#10;  booktitle = {...},&#10;  year   = {2026},&#10;  doi    = {10.1109/...}&#10;}" spellcheck="false"></textarea>
+    <div class="bib-preview" id="bib-preview"></div>
+    <div class="actions">
+      <button class="btn" type="button" onclick="App.closeModal('bib-modal')">Cancel</button>
+      <button class="btn btn-primary" type="button" id="bib-add-btn" onclick="App.importBibtex()" disabled>Add to top of Publications</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="js/editor-core.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════
-   Portfolio editor
-   - Sign-in: GitHub OAuth via the sveltia-cms-auth Cloudflare Worker (Decap-compatible popup flow)
-   - Reads/writes data/portfolio-data.json through the GitHub contents API
-   - The "Build academic page" workflow regenerates index.html after each commit
+   AsokaKrsna Portfolio Publishing Desk
+   - Auth: GitHub OAuth via sveltia-cms-auth Cloudflare Worker
+   - Storage: GitHub Contents API for data/portfolio-data.json + CV PDFs
+   - Build: GitHub Actions workflow rebuilds index.html, nerd.html & CV.pdf
    ═══════════════════════════════════════════════════════════════ */
 const CONFIG = {
   authBase: 'https://sveltia-cms-auth.durjoymajumdar02.workers.dev',
@@ -313,33 +1107,77 @@ const CONFIG = {
 };
 const TOKEN_KEY = 'cms-gh-token';
 const DRAFT_KEY = 'cms-draft-v2';
+const THEME_KEY = 'simpleedit-theme';
+const PREVIEW_W_KEY = 'simpleedit-preview-w';
 
-/* ───────── Field schema ─────────
-   type: text | url | textarea | html | select | bool | strings | htmlStrings | csv | objects
-   For objects: item = [fields], title = fn(item) | key, template = {} */
-/* row controls: every row gets the same three slots so buttons line up down the list */
+/* ───────── Icons (16px, 1.55 stroke, uniform line set) ───────── */
 const ICON = {
-  up: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>',
-  down: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg>',
-  del: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6.5 4.5V3h3v1.5M4 4.5l.7 8.5h6.6l.7-8.5"/></svg>',
-  plus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
-  chev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>',
+  up: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5v-9M4 7l4-4 4 4"/></svg>',
+  down: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M4 9l4 4 4-4"/></svg>',
+  dup: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4"/><path d="M3 10.5V4a1 1 0 0 1 1-1h6.5"/></svg>',
+  del: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4.2 4.5l.6 8.3a1 1 0 0 0 1 .9h4.4a1 1 0 0 0 1-.9l.6-8.3"/></svg>',
+  plus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>',
+  chev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.8 10.2 8 6 12.2"/></svg>',
+  grip: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="4.5" r="1"/><circle cx="10.5" cy="4.5" r="1"/><circle cx="5.5" cy="8" r="1"/><circle cx="10.5" cy="8" r="1"/><circle cx="5.5" cy="11.5" r="1"/><circle cx="10.5" cy="11.5" r="1"/></svg>',
+  sun: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>',
+  moon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.7A5.2 5.2 0 0 1 6.3 3a5.2 5.2 0 1 0 6.7 6.7Z"/></svg>',
+  search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>',
+  x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>',
+  /* sidebar nav icons */
+  nav: {
+    dashboard: '<svg viewBox="0 0 16 16"><rect x="2.2" y="2.2" width="4.8" height="4.8" rx="1"/><rect x="9" y="2.2" width="4.8" height="4.8" rx="1"/><rect x="2.2" y="9" width="4.8" height="4.8" rx="1"/><rect x="9" y="9" width="4.8" height="4.8" rx="1"/></svg>',
+    classic: '<svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.2a5 5 0 0 1 10 0"/></svg>',
+    news: '<svg viewBox="0 0 16 16"><path d="M3 3.5h10v9H3zM5.5 6.5h5M5.5 9.2h3.5"/></svg>',
+    currentWork: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2.2 1.3"/></svg>',
+    honors: '<svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="3.4"/><path d="M6 9.1 5 13.8l3-1.4 3 1.4-1-4.7"/></svg>',
+    research: '<svg viewBox="0 0 16 16"><path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M9.5 2.5v3h3M6 8h4M6 10.5h3"/></svg>',
+    projects: '<svg viewBox="0 0 16 16"><path d="M2.2 4.5h4l1.3 1.5h6.3v7H2.2z"/></svg>',
+    experience: '<svg viewBox="0 0 16 16"><rect x="2.2" y="5" width="11.6" height="8" rx="1.4"/><path d="M5.8 5V3.6a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1V5"/></svg>',
+    education: '<svg viewBox="0 0 16 16"><path d="M1.8 6.2 8 3l6.2 3.2L8 9.4 1.8 6.2Z"/><path d="M4.2 7.5v3.6c0 1 1.7 1.9 3.8 1.9s3.8-.9 3.8-1.9V7.5"/></svg>',
+    about: '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h6.5"/></svg>',
+    researchInterests: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/></svg>',
+    skills: '<svg viewBox="0 0 16 16"><path d="M5.5 5 2.5 8l3 3M10.5 5l3 3-3 3M8.8 3.5 7.2 12.5"/></svg>',
+    volunteering: '<svg viewBox="0 0 16 16"><path d="M8 13.2s-5-3.1-5-6.7a2.9 2.9 0 0 1 5-2 2.9 2.9 0 0 1 5 2c0 3.6-5 6.7-5 6.7Z"/></svg>',
+    blogs: '<svg viewBox="0 0 16 16"><path d="M11.6 2.8 13.2 4.4 6 11.6l-2.6.8.8-2.6 7.4-7Z"/></svg>',
+    scratchpad: '<svg viewBox="0 0 16 16"><rect x="3" y="2.5" width="10" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.8h5M5.5 11.4h3"/></svg>',
+    contact: '<svg viewBox="0 0 16 16"><rect x="2.2" y="3.5" width="11.6" height="9" rx="1.4"/><path d="m2.8 4.4 5.2 4 5.2-4"/></svg>',
+    socialLinks: '<svg viewBox="0 0 16 16"><path d="M6.8 9.2 9.2 6.8M5.2 10.8a2.5 2.5 0 0 1 0-3.5l1.3-1.3a2.5 2.5 0 0 1 3.5 0M10.8 5.2a2.5 2.5 0 0 1 0 3.5L9.5 10a2.5 2.5 0 0 1-3.5 0"/></svg>',
+    personal: '<svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1.6"/><circle cx="6.2" cy="7.2" r="1.4"/><path d="M4.2 11a2.3 2.3 0 0 1 4 0M9.8 6.8h2M9.8 9.4h2"/></svg>',
+    footer: '<svg viewBox="0 0 16 16"><rect x="2.2" y="2.5" width="11.6" height="11" rx="1.5"/><path d="M2.2 10.2h11.6"/></svg>',
+    achievements: '<svg viewBox="0 0 16 16"><path d="M4.5 3h7v3.6a3.5 3.5 0 0 1-7 0V3Z"/><path d="M8 10.2v2.8M5.5 13h5M4.5 4.5H2.8a1.5 1.5 0 0 0 1.7 2.5M11.5 4.5h1.7a1.5 1.5 0 0 1-1.7 2.5"/></svg>',
+    cyberArena: '<svg viewBox="0 0 16 16"><path d="M3.5 2.5v11M3.5 3.2h8.2l-1.8 2.6 1.8 2.6H3.5"/></svg>',
+    certifications: '<svg viewBox="0 0 16 16"><path d="M8 2.2 12.8 4v3.8c0 2.9-2 5.1-4.8 6-2.8-.9-4.8-3.1-4.8-6V4L8 2.2Z"/><path d="m6 8 1.4 1.4 2.8-2.8"/></svg>',
+    nerd: '<svg viewBox="0 0 16 16"><rect x="2.2" y="3" width="11.6" height="10" rx="1.6"/><path d="m4.8 6.5 2 1.8-2 1.8M8.2 10h2.8"/></svg>',
+    cv: '<svg viewBox="0 0 16 16"><path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M9.5 2.5v3h3M5.8 7.6h4.4M5.8 10.2h3.2"/></svg>',
+  },
 };
-const rowActions = (up, down, del, i, n, stop) => {
-  const s = stop ? 'event.stopPropagation();' : '';
-  const b = (cls, title, js, icon, on) => `<button class="icon-btn${cls}" type="button" title="${title}" aria-label="${title}" ${on ? `onclick="${s}${js}"` : `disabled onclick="${s}"`}>${icon}</button>`;
-  return `<div class="row-actions">${b('', 'Move up', up, ICON.up, i > 0)}${b('', 'Move down', down, ICON.down, i < n - 1)}${b(' danger', 'Remove', del, ICON.del, true)}</div>`;
+
+const rowActions = (path, i, n, isObj) => {
+  const s = isObj ? 'event.stopPropagation();' : '';
+  const btn = (cls, title, js, icon, on) =>
+    `<button class="icon-btn${cls}" type="button" title="${title}" aria-label="${title}" ${on ? `onclick="${s}${js}"` : `disabled onclick="${s}"`}>${icon}</button>`;
+  return `<div class="row-actions">
+    ${btn('', 'Move up', `App.move('${path}',${i},-1)`, ICON.up, i > 0)}
+    ${btn('', 'Move down', `App.move('${path}',${i},1)`, ICON.down, i < n - 1)}
+    ${isObj ? btn('', 'Duplicate', `App.duplicate('${path}',${i})`, ICON.dup, true) : ''}
+    ${btn(' danger', 'Remove (undoable)', `App.remove('${path}',${i})`, ICON.del, true)}
+  </div>`;
 };
-// "Bio paragraphs" -> "paragraph", "Affiliations (fallback role)" -> "affiliation"
+
 const addNoun = (label) => {
   const w = String(label || '').replace(/\(.*?\)/g, '').trim().split(/\s+/).pop() || '';
   if (/^news$/i.test(w) || !/s$/i.test(w)) return 'item';
   return (/ies$/i.test(w) ? w.slice(0, -3) + 'y' : /sses$/i.test(w) ? w.slice(0, -2) : w.slice(0, -1)).toLowerCase();
 };
+
 const fitTextareas = (root) => {
   if (window.CSS && CSS.supports('field-sizing', 'content')) return;
-  root.querySelectorAll('textarea').forEach((t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; });
+  root.querySelectorAll('textarea:not(.code-area)').forEach((t) => {
+    t.style.height = 'auto';
+    t.style.height = Math.min(448, t.scrollHeight + 2) + 'px';
+  });
 };
+
 const T = (key, label, extra = {}) => ({ key, label, type: 'text', ...extra });
 const U = (key, label, extra = {}) => ({ key, label, type: 'url', ...extra });
 const A = (key, label, extra = {}) => ({ key, label, type: 'textarea', ...extra });
@@ -348,184 +1186,247 @@ const B = (key, label, extra = {}) => ({ key, label, type: 'bool', ...extra });
 const S = (key, label, options, extra = {}) => ({ key, label, type: 'select', options, ...extra });
 const ROW = (...fields) => ({ type: 'row', fields });
 
+/* ───────── Schema (synced with Academic Mode, Nerd Mode & LaTeX CV) ───────── */
 const PANELS = [
-  { group: 'Site' },
-  { id: 'dashboard', label: 'Dashboard', special: 'dashboard' },
+  { group: 'Workspace' },
+  { id: 'dashboard', label: 'Dashboard', special: 'dashboard', keywords: 'home overview status changes checks cv upload' },
 
-  { group: 'Academic page' },
-  { id: 'classic', label: 'Header & bio', where: 'Academic', path: 'classic', fields: [
-    T('role', 'Role line', { help: 'Shown under your name, e.g. "M.Tech student and Junior Researcher, Cybersecurity Lab, IIT Patna"' }),
-    T('seekingText', 'Seeking line', { help: 'Green status line. Leave empty to hide.' }),
-    { key: 'bio', label: 'Bio paragraphs', type: 'htmlStrings', help: 'Links allowed: <a href="...">text</a>, <em>, <strong>' },
-    A('practice', 'CTF / practice line', { help: 'One line under Service & leadership' }),
-    T('printHeader', 'Print header'),
-    { key: 'sidebarAffiliations', label: 'Affiliations (fallback role)', type: 'strings' },
-  ]},
-  { id: 'news', label: 'News', where: 'Academic', path: 'classic.news', type: 'objects',
+  { group: 'Academic' },
+  { id: 'classic', label: 'Header & bio', where: ['Academic'], anchor: { academic: 'about' }, path: 'classic',
+    keywords: 'seeking phd role bio status hero print header affiliation',
+    fields: [
+      T('role', 'Role line', { help: 'e.g. "Junior Researcher, Cybersecurity Lab, IIT Patna"' }),
+      T('seekingText', 'Seeking line', { help: 'Shown as the vermilion status line above your name (e.g. "Looking for PhD"). Leave empty to hide.' }),
+      T('heroImage', 'Hero illustration', { help: 'Image path beside your name, e.g. images/hero-desk.png' }),
+      ROW(T('marginNoteWord', 'Margin-note word', { help: 'The word in your research quote that opens the margin note.' }), T('marginNotePrompt', 'Margin-note button text')),
+      ROW(T('ctfCaption', 'CTF figure caption'), T('ctfFlag', 'Flag revealed on click')),
+      { key: 'deskThoughts', label: 'Desk illustration thoughts', type: 'objects', title: 'title', template: { slot: 'ai', title: '', body: '', href: '#research', cta: 'Explore' },
+        help: 'Clickable popovers on the hero desk. Each spot has its own hover animation; use each spot once.',
+        item: [
+          S('slot', 'Illustration spot', ['ai', 'audit', 'chain', 'lock', 'shield']),
+          T('title', 'Title'), A('body', 'Text'),
+          ROW(T('href', 'Link target', { help: 'e.g. #research, #publications, #projects' }), T('cta', 'Button label')),
+        ] },
+      { key: 'bio', label: 'Bio paragraphs', type: 'htmlStrings', help: 'Shown beside the hero desk illustration. Use the toolbar for bold, italic, or links.' },
+      A('practice', 'CTF / practice line', { help: 'Fallback line for CV if CV settings practice text is empty.' }),
+      T('printHeader', 'Print header'),
+      { key: 'sidebarAffiliations', label: 'Affiliations (fallback role)', type: 'strings' },
+    ] },
+  { id: 'news', label: 'News', where: ['Academic'], anchor: { academic: 'about' }, path: 'classic.news', type: 'objects', prepend: true,
+    keywords: 'latest notch updates announcements',
     title: (n) => stripTags(n.text), sub: (n) => n.date, template: { date: '', text: '' },
-    help: 'Newest first. The first 6 show; the rest fold into "Older news".',
-    item: [T('date', 'Date', { help: 'e.g. Nov 2026 or 2026' }), H('text', 'Text')] },
-  { id: 'currentWork', label: 'Current work', where: 'Academic', path: 'classic.currentWork', type: 'objects',
+    help: 'Newest first. Displayed in the expandable Latest notch under the hero.',
+    item: [T('date', 'Date', { help: 'e.g. Dec 2026 or 2026' }), H('text', 'Announcement text')] },
+  { id: 'currentWork', label: 'Current work', where: ['Academic'], anchor: { academic: 'research' }, path: 'classic.currentWork', type: 'objects',
+    keywords: 'research questions ongoing foldouts',
     title: 'title', template: { title: '', text: '' },
-    help: 'Ongoing projects. Only put here what you are comfortable making public.',
-    item: [T('title', 'Title'), H('text', 'Description')] },
-  { id: 'honors', label: 'Honours', where: 'Academic', path: 'classic.honors', type: 'objects',
-    title: 'text', sub: (h) => h.year, template: { year: '', text: '' },
-    help: 'State facts and selection rates; avoid superlatives.',
-    item: [T('year', 'Year'), A('text', 'Honour')] },
+    help: 'Expandable research questions beside the quote in Research interests.',
+    item: [T('title', 'Question / title'), H('text', 'Explanation')] },
+  { id: 'honors', label: 'Honours', where: ['Academic', 'CV'], anchor: { academic: 'honors' }, path: 'classic.honors', type: 'objects', prepend: true,
+    keywords: 'awards scholarships iccr sii deepmind hackathon',
+    title: (h) => stripTags(h.text), sub: (h) => h.year, template: { year: '', text: '' },
+    help: 'Shown in Honours & awards on the Academic page and PDF CV. State concrete facts and selection rates.',
+    item: [T('year', 'Year'), H('text', 'Honour')] },
 
-  { group: 'Shared content' },
-  { id: 'research', label: 'Publications', where: 'Both', path: 'research', type: 'objects',
+  { group: 'Shared' },
+  { id: 'research', label: 'Publications', where: ['Academic', 'Nerd', 'CV'], anchor: { academic: 'publications', nerd: 'research' }, path: 'research', type: 'objects', prepend: true, bibtex: true,
+    keywords: 'papers ieee springer preprint doi bibtex under review authors venue',
     title: 'title', sub: (p) => [p.year, p.status].filter(Boolean).join(' · '),
-    template: { title: '', authors: 'D. Majumdar', venue: '', publication: '', year: '', date: '', status: 'published', type: 'published', url: '', doi: '', pdf: '', code: '', tldr: '', description: '', yourRole: '', impactArea: '' },
-    help: 'Never add manuscripts that are confidential until they are public.',
+    template: { title: '', authors: 'D. Majumdar', venue: '', publication: '', year: String(new Date().getFullYear()), date: '', status: 'published', type: 'published', url: '', doi: '', pdf: '', code: '', tldr: '', description: '', yourRole: '', impactArea: '', academic: true },
+    help: 'Shared across Academic, Nerd Mode (with BibTeX copy), and the PDF CV. New entries add at the top.',
     item: [
       T('title', 'Title'),
-      T('authors', 'Authors', { help: 'As on the paper, e.g. "S. Arjun, D. Majumdar". Your name is bolded automatically.' }),
-      ROW(S('status', 'Status', ['published', 'preprint', 'under review']), T('year', 'Year'), T('date', 'Date (Nerd Mode)')),
-      T('venue', 'Venue (full name)', { help: 'Academic page' }),
-      T('publication', 'Venue (short, Nerd Mode)', { help: 'e.g. IEEE ISCS 2024' }),
+      T('authors', 'Authors', { help: 'As on the paper, e.g. "D. Majumdar, A. Jain, S. Tripathy". Your name is bolded automatically.' }),
+      S('status', 'Status', ['published', 'preprint', 'Under review']),
+      ROW(T('year', 'Year'), T('date', 'Date (Nerd Mode & CV preprints)')),
+      T('venue', 'Venue (full name — Academic & CV)'),
+      T('publication', 'Venue (short — Academic badge & Nerd Mode)', { help: 'e.g. IEEE Access or IEEE ISCS 2024' }),
       ROW(U('url', 'Paper URL'), T('doi', 'DOI')),
-      ROW(U('pdf', 'PDF URL'), U('code', 'Code URL')),
-      T('tldr', 'TL;DR (Nerd Mode)'), A('description', 'Description (Nerd Mode)'),
-      ROW(T('yourRole', 'Your role'), T('impactArea', 'Impact area')),
-      B('academic', 'Show on the academic page', { default: true }),
+      ROW(U('pdf', 'PDF URL'), U('code', 'Code / artifacts URL')),
+      T('tldr', 'TL;DR (Nerd Mode)'), A('description', 'Summary / abstract'),
+      ROW(T('yourRole', 'Your role (Nerd Mode)'), T('impactArea', 'Impact area')),
+      B('academic', 'Show on the Academic page and CV', { default: true }),
     ] },
-  { id: 'projects', label: 'Projects', where: 'Both', path: 'projects', type: 'objects',
-    title: 'title', pill: (p) => p.academic === true ? (p.category === 'software' ? 'software' : 'project') : null,
-    template: { title: '', description: '', technologies: [], githubUrl: '', liveUrl: '', linkText: '', status: '', category: 'project', academic: false },
-    help: 'On the academic page, "software" items go under Research software and "project" items under Projects.',
+  { id: 'projects', label: 'Projects', where: ['Academic', 'Nerd', 'CV'], anchor: { academic: 'projects', nerd: 'projects' }, path: 'projects', type: 'objects',
+    keywords: 'cryptosim crucible 0xproblems ethereum software repos github',
+    title: 'title', sub: (p) => p.status || '', pill: (p) => p.category === 'software' ? 'software' : 'project',
+    template: { title: '', description: '', cv: '', technologies: [], githubUrl: '', liveUrl: '', linkText: '', status: '', category: 'project', academic: true },
+    help: 'Academic Mode lists academic-flagged items first (4 shown + Show more). Nerd Mode & CV group "software" separately from "project".',
     item: [
       T('title', 'Title'), A('description', 'Description'),
       A('cv', 'CV description (optional)', { help: 'Shorter wording for the PDF CV. Leave empty to reuse the description.' }),
-      { key: 'technologies', label: 'Technologies', type: 'csv', help: 'Comma-separated' },
+      { key: 'technologies', label: 'Technologies', type: 'chips', help: 'Press Enter or comma to add a tag.' },
       ROW(U('githubUrl', 'Code URL'), U('liveUrl', 'Live / docs URL')),
-      ROW(T('linkText', 'Live link label', { help: 'Default "Site"' }), T('status', 'Badge', { help: 'e.g. Code in limited access' })),
-      S('category', 'Academic-page section', ['software', 'project']),
-      B('academic', 'Show on the academic page'),
+      ROW(T('linkText', 'Live link label', { help: 'Default "live"' }), T('status', 'Status badge', { help: 'e.g. Beta testing, Under development' })),
+      S('category', 'Category (Nerd & CV grouping)', ['software', 'project']),
+      B('academic', 'Featured on Academic page and PDF CV', { default: true }),
     ] },
-  { id: 'experience', label: 'Experience', where: 'Both', path: 'experience', type: 'objects',
-    title: (e) => `${e.title || 'New position'} — ${e.company || ''}`, sub: (e) => e.period, pill: (e) => e.kind,
+  { id: 'experience', label: 'Experience', where: ['Academic', 'Nerd', 'CV'], anchor: { academic: 'background', nerd: 'experience' }, path: 'experience', type: 'objects', prepend: true,
+    keywords: 'research teaching service ta iit patna crac kl university',
+    title: (e) => [e.title || 'Untitled role', e.company].filter(Boolean).join(' — '), sub: (e) => e.period, pill: (e) => e.kind,
     template: { period: '', title: '', company: '', location: '', kind: 'research', academic: true, responsibilities: [] },
-    help: 'Kind decides the academic-page section: research → Research experience, teaching → Teaching, service → Service & leadership.',
+    help: 'Kind controls grouping on Academic Mode and CV: research → Research experience, teaching → Teaching & mentoring, service → Community & leadership.',
     item: [
       ROW(T('title', 'Title'), T('company', 'Organisation')),
-      ROW(T('period', 'Period', { help: 'e.g. Nov 2025 - Present' }), T('location', 'Location'), S('kind', 'Kind', ['research', 'teaching', 'service'])),
+      ROW(T('period', 'Period', { help: 'e.g. Nov 2025 - Present' }), T('location', 'Location')),
+      S('kind', 'Kind', ['research', 'teaching', 'service']),
       { key: 'responsibilities', label: 'Points (outcomes, not duties)', type: 'strings' },
-      { key: 'cv', label: 'CV points (optional)', type: 'strings', help: 'Replace the points above on the PDF CV only. Leave empty to reuse them.' },
-      B('academic', 'Show on the academic page', { default: true }),
+      { key: 'cv', label: 'CV points (optional)', type: 'strings', help: 'Overrides the points above in the PDF CV only.' },
+      B('academic', 'Show on the Academic page and CV', { default: true }),
     ] },
-  { id: 'education', label: 'Education', where: 'Both', path: 'education', type: 'objects',
-    title: 'institution', sub: (e) => e.period, template: { institution: '', degree: '', period: '', location: '', grade: '', details: '' },
-    item: [T('institution', 'Institution'), T('degree', 'Degree'), ROW(T('period', 'Period'), T('location', 'Location')),
-      T('grade', 'Grade', { help: 'Must match your transcript and CV exactly' }), A('details', 'Details (academic page)')] },
-  { id: 'about', label: 'About (Nerd)', where: 'Nerd', path: 'about', fields: [{ key: 'paragraphs', label: 'Paragraphs', type: 'htmlStrings' }] },
-  { id: 'researchInterests', label: 'Research focus', where: 'Both', path: 'researchInterests', fields: [
-    { key: 'areas', label: 'Areas (chips on the academic page)', type: 'strings', help: 'Keep to about 4.' },
-    T('title', 'Section title (Nerd)'), A('statement', 'Statement (Nerd)'), A('futureGoals', 'Future goals (Nerd)'),
-  ]},
-  { id: 'skills', label: 'Skills', where: 'Both', path: 'skills', type: 'objects',
+  { id: 'education', label: 'Education', where: ['Academic', 'Nerd', 'CV'], anchor: { academic: 'background', nerd: 'education' }, path: 'education', type: 'objects',
+    keywords: 'cpi cgpa degree supervisor thesis scholarship iitp klu mtech btech',
+    title: 'institution', sub: (e) => e.period,
+    template: { institution: '', degree: '', period: '', location: '', grade: '', details: '' },
+    help: 'Details split into clean lines at sentences while keeping "Dr." unbroken. "Scholarship:" is automatically bolded.',
+    item: [
+      T('institution', 'Institution'), T('degree', 'Degree'),
+      ROW(T('period', 'Period'), T('location', 'Location')),
+      T('grade', 'Grade', { help: 'Keep CPI / CGPA consistent with your transcript and CV.' }),
+      A('details', 'Details (Supervisor, Thesis, Scholarship)'),
+    ] },
+  { id: 'about', label: 'About', where: ['Academic', 'Nerd'], anchor: { academic: 'background', nerd: 'about' }, path: 'about',
+    keywords: 'paragraphs bio story enigma hunters',
+    help: 'Paragraph 1 appears in Education & experience on Academic Mode; remaining paragraphs appear in Beyond research. All show in Nerd Mode About.',
+    fields: [{ key: 'paragraphs', label: 'Paragraphs', type: 'htmlStrings' }] },
+  { id: 'researchInterests', label: 'Research focus', where: ['Academic', 'Nerd'], anchor: { academic: 'research', nerd: 'research' }, path: 'researchInterests',
+    keywords: 'statement quote assume margin note future goals phd areas',
+    fields: [
+      { key: 'areas', label: 'Research areas', type: 'chips', help: 'Used in metadata and CV keywords. Press Enter or comma to add.' },
+      T('title', 'Section title (Nerd Mode)'),
+      A('statement', 'Statement / pull quote', { help: 'Include “assume” to trigger the interactive margin note on Academic Mode.' }),
+      A('futureGoals', 'Future goals (margin note & Nerd Mode)'),
+    ] },
+  { id: 'skills', label: 'Skills', where: ['Nerd', 'CV'], anchor: { nerd: 'skills' }, path: 'skills', type: 'objects',
+    keywords: 'languages blockchain security tooling',
     title: 'category', template: { category: '', icon: 'fas fa-code', items: '' },
-    item: [ROW(T('category', 'Category'), T('icon', 'Icon (Nerd)', { help: 'Font Awesome class' })), A('items', 'Items')] },
-  { id: 'volunteering', label: 'Volunteering', where: 'Both', path: 'volunteering', type: 'objects',
-    title: 'organization', sub: (v) => v.period, template: { organization: '', role: '', period: '', description: '', impact: '' },
-    help: 'Shown under Teaching & mentoring on the academic page.',
-    item: [T('organization', 'Organisation'), ROW(T('role', 'Role'), T('period', 'Period')), A('description', 'Description'), T('impact', 'Impact (Nerd)'),
-      B('academic', 'Show on the academic page', { default: true })] },
-  { id: 'contact', label: 'Contact', where: 'Both', path: 'contact', fields: [
-    A('description', 'Message'), { key: 'emails', label: 'Emails', type: 'strings' },
-    U('calendlyUrl', 'Calendly URL'), T('phone', 'Phone (Nerd Mode only; leave empty to hide)'),
-  ]},
-  { id: 'socialLinks', label: 'Social links', where: 'Both', path: 'socialLinks', type: 'objects',
-    title: 'platform', pill: (s) => s.academic === false ? 'nerd only' : null, template: { platform: '', icon: '', url: '', academic: true },
-    item: [ROW(T('platform', 'Platform'), T('icon', 'Icon (Nerd)')), U('url', 'URL'), B('academic', 'Show on the academic page', { default: true })] },
-  { id: 'personal', label: 'Personal', where: 'Both', path: 'personal', fields: [
-    ROW(T('name', 'Name'), T('alias', 'Alias')), T('title', 'Title (Nerd)'), T('tagline', 'Tagline (Nerd)'),
-    ROW(T('profileImage', 'Photo path'), T('resumeLink', 'CV link', { help: 'CV.pdf — upload a new PDF from the Dashboard' })),
-    T('favicon', 'Favicon path'),
-  ]},
+    item: [ROW(T('category', 'Category'), T('icon', 'Icon (Nerd Mode)', { help: 'Font Awesome class' })), A('items', 'Items')] },
+  { id: 'volunteering', label: 'Volunteering', where: ['Academic', 'Nerd'], anchor: { academic: 'beyond', nerd: 'volunteering' }, path: 'volunteering', type: 'objects',
+    keywords: 'mentorship community bengali skillmate',
+    title: 'organization', sub: (v) => v.period,
+    template: { organization: '', role: '', period: '', description: '', impact: '', academic: true },
+    help: 'Shown under Community & leadership on Academic Mode and Volunteering on Nerd Mode.',
+    item: [
+      T('organization', 'Organisation'), ROW(T('role', 'Role'), T('period', 'Period')),
+      A('description', 'Description'), T('impact', 'Impact (Nerd Mode)'),
+      B('academic', 'Show on the Academic page', { default: true }),
+    ] },
+  { id: 'blogs', label: 'Blogs & writing', where: ['Academic', 'Nerd'], anchor: { academic: 'writing', nerd: 'blogs' }, path: 'blogs', type: 'objects', prepend: true,
+    keywords: 'articles writeups linkedin hacklido posts',
+    title: 'title', sub: (b) => b.date,
+    template: { date: '', title: '', url: '' },
+    help: 'Newest first. Shown in Writing on Academic Mode (5 visible + Show more) and Writeups & Blogs on Nerd Mode.',
+    item: [T('title', 'Title'), ROW(T('date', 'Date'), U('url', 'URL'))] },
+  { id: 'scratchpad', label: 'Scratchpad', where: ['Academic', 'Nerd'], anchor: { academic: 'writing', nerd: 'scratchpad' }, path: 'scratchpad',
+    keywords: 'blog thoughts personal notes',
+    help: 'Featured card at the top of Writing (Academic Mode) and the Scratchpad block (Nerd Mode).',
+    fields: [T('title', 'Nerd card title'), A('intro', 'Intro'), ROW(T('linkText', 'Link label'), U('url', 'URL'))] },
+  { id: 'contact', label: 'Contact', where: ['Academic', 'Nerd'], anchor: { academic: 'contact', nerd: 'contact' }, path: 'contact',
+    keywords: 'email iitp gmail calendly phone',
+    fields: [
+      A('description', 'Message'),
+      { key: 'emails', label: 'Emails (first is primary)', type: 'strings' },
+      U('calendlyUrl', 'Calendly URL (Nerd Mode)'),
+      T('calendlyLabel', 'Calendly button label (Nerd Mode)'),
+      T('phone', 'Phone (Nerd Mode only; leave empty to hide)'),
+    ] },
+  { id: 'socialLinks', label: 'Social links', where: ['Academic', 'Nerd'], anchor: { academic: 'contact', nerd: 'contact' }, path: 'socialLinks', type: 'objects',
+    keywords: 'google scholar orcid github linkedin twitter telegram',
+    title: 'platform',
+    template: { platform: '', icon: '', url: '', academic: true },
+    item: [ROW(T('platform', 'Platform'), T('icon', 'Icon (Nerd Mode)')), U('url', 'URL'), B('academic', 'Show on the Academic page', { default: true })] },
+  { id: 'personal', label: 'Personal', where: ['Academic', 'Nerd', 'CV'], anchor: { academic: 'about', nerd: 'about' }, path: 'personal',
+    keywords: 'name alias tagline photo favicon resume cv link',
+    fields: [
+      ROW(T('name', 'Name'), T('alias', 'Alias')),
+      T('title', 'Title (meta & Nerd Mode)'),
+      T('tagline', 'Tagline (margin note headline & Nerd Mode)'),
+      ROW(T('profileImage', 'Photo path (Nerd Mode)'), T('resumeLink', 'CV link', { help: 'CV.pdf — rebuilt automatically on publish' })),
+      T('favicon', 'Favicon path'),
+      ROW(T('siteUrl', 'Site URL', { help: 'Used for canonical links and search metadata.' }), T('ogImage', 'Share-preview image', { help: 'Shown when the site is shared. Falls back to the photo.' })),
+    ] },
+  { id: 'footer', label: 'Footer', where: ['Academic', 'Nerd'], anchor: { academic: 'contact', nerd: 'contact' }, path: 'footer',
+    keywords: 'copyright last updated',
+    fields: [
+      T('classicText', 'Academic footer text'),
+      T('nerdText', 'Nerd Mode footer text'),
+      ROW(T('copyright', 'Copyright'), T('lastUpdated', 'Last updated')),
+    ] },
 
-  { group: 'Nerd Mode only' },
-  { id: 'achievements', label: 'Achievements', where: 'Nerd', path: 'achievements', fields: [
-    { key: 'academic', label: 'Academic', type: 'strings' }, { key: 'competitions', label: 'Competitions', type: 'strings' },
-    { key: 'leadership', label: 'Leadership', type: 'strings' },
-  ]},
-  { id: 'cyberArena', label: 'Cyber arena', where: 'Nerd', path: 'cyberArena', fields: [
-    A('intro', 'Intro'),
-    { key: 'platforms', label: 'Platforms', type: 'objects', title: 'name', template: { name: '', icon: 'fas fa-flag', highlights: [], linkText: '', url: '' },
-      item: [ROW(T('name', 'Name'), T('icon', 'Icon')), { key: 'highlights', label: 'Highlights', type: 'strings' }, ROW(T('linkText', 'Link label'), U('url', 'URL'))] },
-  ]},
-  { id: 'blogs', label: 'Blogs', where: 'Nerd', path: 'blogs', type: 'objects', title: 'title', sub: (b) => b.date,
-    template: { date: '', title: '', url: '' }, item: [T('title', 'Title'), ROW(T('date', 'Date'), U('url', 'URL'))] },
-  { id: 'certifications', label: 'Certifications', where: 'Nerd', path: 'certifications', type: 'objects', title: 'name', sub: (c) => c.date,
-    template: { name: '', date: '' }, item: [ROW(T('name', 'Name'), T('date', 'Date'))] },
-  { id: 'nerd', label: 'Terminal & loader', where: 'Nerd', path: 'nerd', fields: [
-    { key: 'sidebarRotatingTexts', label: 'Rotating sidebar texts', type: 'strings' },
-    { key: 'terminal.funFacts', label: 'Terminal fun facts', type: 'strings' },
-    { key: 'terminal.aboutVariants', label: 'Terminal "about" variants', type: 'strings', help: 'Placeholders: {currentOrg} {seekingText} {primaryAffiliation} {researchAreas}' },
-    ROW(T('terminal.host', 'Terminal host'), T('loader.title', 'Loader title'), T('loader.subtitle', 'Loader subtitle')),
-  ]},
-  { id: 'scratchpad', label: 'Scratchpad', where: 'Nerd', path: 'scratchpad', fields: [A('intro', 'Intro'), ROW(T('linkText', 'Link label'), U('url', 'URL'))] },
+  { group: 'Nerd Mode' },
+  { id: 'achievements', label: 'Achievements', where: ['Nerd'], anchor: { nerd: 'achievements' }, path: 'achievements',
+    keywords: 'honors competitions leadership scout debate',
+    fields: [
+      { key: 'academic', label: 'Academic honors', type: 'strings' },
+      { key: 'competitions', label: 'Competitions & recognitions', type: 'strings' },
+      { key: 'leadership', label: 'Leadership & service', type: 'strings' },
+    ] },
+  { id: 'cyberArena', label: 'Cyber arena', where: ['Academic', 'Nerd'], anchor: { academic: 'beyond', nerd: 'cyber-arena' }, path: 'cyberArena',
+    keywords: 'ctf tryhackme letsdefend enigma hunters',
+    help: 'Platform links also appear under Beyond research on the Academic page.',
+    fields: [
+      A('intro', 'Intro (Nerd Mode)'),
+      { key: 'platforms', label: 'Platforms', type: 'objects', title: 'name',
+        template: { name: '', icon: 'fas fa-flag', highlights: [], linkText: '', url: '' },
+        item: [
+          ROW(T('name', 'Name'), T('icon', 'Icon')),
+          { key: 'highlights', label: 'Highlights', type: 'strings' },
+          ROW(T('linkText', 'Link label'), U('url', 'URL')),
+        ] },
+    ] },
+  { id: 'certifications', label: 'Certifications', where: ['Nerd'], anchor: { nerd: 'certifications' }, path: 'certifications', type: 'objects', prepend: true,
+    keywords: 'sal1 github oci azure pcap fortinet google juniper isc2',
+    title: 'name', sub: (c) => c.date,
+    template: { name: '', date: '' },
+    item: [T('name', 'Certification name'), T('date', 'Date')] },
+  { id: 'nerd', label: 'Terminal & loader', where: ['Nerd'], anchor: { nerd: 'about' }, path: 'nerd',
+    keywords: 'shell host welcome branch prompt rotating text loader',
+    fields: [
+      T('terminal.welcome', 'Terminal welcome line'),
+      ROW(T('terminal.host', 'Terminal host'), T('terminal.branch', 'Status bar branch')),
+      ROW(T('loader.title', 'Loader title'), T('loader.subtitle', 'Loader subtitle')),
+      T('bridgeCaption', 'Footer bridge caption'),
+      T('terminal.uptimeSince', 'Terminal uptime counts from', { help: 'A date like 2024-01-01 for the uptime command.' }),
+      { key: 'sidebarRotatingTexts', label: 'Rotating sidebar texts', type: 'strings' },
+      { key: 'terminal.funFacts', label: 'Terminal fun facts', type: 'strings' },
+      { key: 'terminal.aboutVariants', label: 'Terminal "about" variants', type: 'strings', help: 'Placeholders: {currentOrg} {seekingText} {primaryAffiliation} {researchAreas}' },
+    ] },
+
   { group: 'CV (PDF)' },
-  { id: 'cv', label: 'CV settings', where: 'CV', path: 'cv',
-    help: 'The PDF CV is generated from all shared sections plus these CV-only fields, and rebuilt automatically after every publish.',
+  { id: 'cv', label: 'CV settings', where: ['CV'], path: 'cv',
+    keywords: 'latex pdf resume headline phone interests skills certifications volunteering references',
+    help: 'Your LaTeX CV (CV.pdf & Resume.pdf) combines shared sections with these CV-only fields and rebuilds automatically on every publish.',
     fields: [
       T('headline', 'Headline', { help: 'Line under your name' }),
       ROW(T('email', 'Primary email'), T('emailAlt', 'Second email'), T('phone', 'Phone')),
-      A('interests', 'Research interests paragraph', { help: 'Keyword-rich but true: screening tools match these words.' }),
+      T('location', 'Location (optional)'),
+      A('interests', 'Research interests paragraph'),
       { key: 'links', label: 'Header links', type: 'objects', title: 'label', template: { label: '', url: '' }, item: [ROW(T('label', 'Shown text'), U('url', 'URL'))] },
       { key: 'skills', label: 'Skills lines', type: 'objects', title: 'label', template: { label: '', items: '' }, item: [T('label', 'Label'), A('items', 'Items')] },
       A('certifications', 'Certifications line'),
       A('volunteering', 'Volunteer teaching line'),
       ROW(T('practice.title', 'CTF entry title'), T('practice.period', 'CTF period')),
       A('practice.text', 'CTF entry text'),
+      A('references', 'References line (optional)'),
+      { key: 'keywords', label: 'PDF keywords', type: 'chips', help: 'Extra keywords in the PDF metadata for search and screening tools.' },
     ] },
-  { group: 'Site' },
-  { id: 'footer', label: 'Footer', where: 'Both', path: 'footer', fields: [
-    T('classicText', 'Academic footer'), T('text', 'Nerd footer'), ROW(T('copyright', 'Copyright'), T('lastUpdated', 'Last updated')),
-  ]},
 ];
 
-/* ───────── helpers ───────── */
-function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-function stripTags(s) { return String(s ?? '').replace(/<[^>]*>/g, ''); }
-function clone(o) { return JSON.parse(JSON.stringify(o)); }
-function getPath(obj, path) {
-  if (!path) return obj;
-  return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
-}
-function setPath(obj, path, value) {
-  const keys = path.split('.');
-  let cur = obj;
-  keys.slice(0, -1).forEach((k, i) => {
-    if (cur[k] == null) cur[k] = /^\d+$/.test(keys[i + 1]) ? [] : {};
-    cur = cur[k];
-  });
-  cur[keys[keys.length - 1]] = value;
-}
-function join(...parts) { return parts.filter((p) => p !== '' && p != null).join('.'); }
-function b64encodeUtf8(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
-function b64decodeUtf8(b64) {
-  const bin = atob(b64.replace(/\s/g, ''));
-  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
-}
-function isValidUrl(u) { return !u || /^(https?:\/\/|mailto:)/i.test(u) || /^[\w./#?=&-]+$/.test(u); }
-
-/* ───────── GitHub ───────── */
+/* ───────── GitHub API ───────── */
 const GH = {
   token: null,
   async api(path, opts = {}) {
     const res = await fetch(`https://api.github.com${path}`, {
       ...opts,
-      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${this.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${this.token}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(opts.headers || {}),
+      },
     });
     if (!res.ok) {
-      let msg = res.status + '';
+      let msg = String(res.status);
       try { msg = (await res.json()).message || msg; } catch (e) {}
       const err = new Error(msg); err.status = res.status; throw err;
     }
@@ -537,7 +1438,7 @@ const GH = {
     if (sha) body.sha = sha;
     return this.api(`/repos/${CONFIG.repo}/contents/${path}`, { method: 'PUT', body: JSON.stringify(body) });
   },
-  // Decap/Sveltia-compatible OAuth popup handshake with the auth worker.
+  getLatestRun() { return this.api(`/repos/${CONFIG.repo}/actions/runs?branch=${encodeURIComponent(CONFIG.branch)}&per_page=1`); },
   login() {
     return new Promise((resolve, reject) => {
       const site = encodeURIComponent(location.hostname);
@@ -564,20 +1465,52 @@ const GH = {
   },
 };
 
-/* ───────── App ───────── */
+/* ───────── Application State & Controller ───────── */
 const App = {
-  data: {}, base: {}, sha: null, user: null, readOnly: false, current: 'dashboard', open: new Set(),
+  data: {},
+  base: {},
+  sha: null,
+  user: null,
+  readOnly: false,
+  current: 'dashboard',
+  open: new Set(),
+  filters: {},
+  undoStack: [],
+  redoStack: [],
+  lastStructural: false,
+  previewViewport: 'desktop',
+  previewSync: true,
+  sidebarCollapsed: false,
+  sidebarAutoCollapsed: false,
+  dragSrc: null,
+  cmdIdx: 0,
+  cmdItems: [],
+  parsedBib: null,
+  buildTimer: null,
 
   async start(readOnly) {
     this.readOnly = readOnly;
     document.getElementById('signin').style.display = 'none';
     document.getElementById('app').style.display = 'block';
+    this.restorePreviewWidth();
+    this.renderWho();
+    this.updateThemeIcons();
     await this.load();
     this.renderSidebar();
     this.show(location.hash.slice(1) || 'dashboard');
+    if (!this.readOnly) this.pollBuild(false);
   },
 
-  async load() {
+  renderWho() {
+    const el = document.getElementById('who');
+    if (this.readOnly) {
+      el.innerHTML = `<span class="ro-tag">Read-only</span><button class="btn btn-ghost btn-xs" type="button" onclick="signInFromApp()">Sign in</button>`;
+    } else if (this.user) {
+      el.innerHTML = `<img src="${esc(this.user.avatar_url)}" alt=""><span>${esc(this.user.login)}</span><button class="btn btn-ghost btn-xs" type="button" onclick="signOut()">Sign out</button>`;
+    }
+  },
+
+  async load(preserveLocal = false) {
     try {
       if (!this.readOnly) {
         const file = await GH.getFile(CONFIG.dataPath);
@@ -589,102 +1522,331 @@ const App = {
       }
     } catch (e) {
       toast('Could not load data: ' + e.message, 'err');
-      this.base = {};
+      if (!preserveLocal) this.base = {};
     }
-    this.data = clone(this.base);
-    let draft = null;
-    try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
-    this.draft = draft && JSON.stringify(draft.data) !== JSON.stringify(this.base) ? draft : null;
+    if (!preserveLocal) {
+      this.data = clone(this.base);
+      this.undoStack = [];
+      this.redoStack = [];
+      let draft = null;
+      try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
+      this.draft = draft && JSON.stringify(draft.data) !== JSON.stringify(this.base) ? draft : null;
+    }
     this.updateStatus();
+    this.updateUndoButtons();
   },
 
-  /* sidebar + routing */
+  /* ── Theme ── */
+  toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    this.updateThemeIcons();
+  },
+  updateThemeIcons() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.querySelectorAll('[data-theme-icon]').forEach((b) => {
+      b.innerHTML = isDark ? ICON.sun : ICON.moon;
+      b.title = isDark ? 'Switch to Warm Paper (light)' : 'Switch to Warm Espresso (dark)';
+    });
+  },
+
+  /* ── Undo / Redo ── */
+  pushUndo(structural = true) {
+    const snap = JSON.stringify(this.data);
+    if (this.undoStack.length && this.undoStack[this.undoStack.length - 1] === snap) return;
+    this.undoStack.push(snap);
+    if (this.undoStack.length > 40) this.undoStack.shift();
+    this.redoStack = [];
+    this.lastStructural = structural;
+    this.updateUndoButtons();
+  },
+  undo() {
+    if (!this.undoStack.length) return;
+    this.redoStack.push(JSON.stringify(this.data));
+    this.data = JSON.parse(this.undoStack.pop());
+    this.lastStructural = false;
+    this.changed(false, true);
+    this.rerender();
+    this.updateUndoButtons();
+    toast('Undid last change', 'ok');
+  },
+  redo() {
+    if (!this.redoStack.length) return;
+    this.undoStack.push(JSON.stringify(this.data));
+    this.data = JSON.parse(this.redoStack.pop());
+    this.changed(false, true);
+    this.rerender();
+    this.updateUndoButtons();
+    toast('Redid change', 'ok');
+  },
+  updateUndoButtons() {
+    const u = document.getElementById('undo-btn');
+    const r = document.getElementById('redo-btn');
+    if (u) u.disabled = !this.undoStack.length;
+    if (r) r.disabled = !this.redoStack.length;
+  },
+
+  /* ── Sidebar & routing ── */
+  dirtyPanelSet() {
+    const changes = diffPaths(this.base, this.data);
+    const dirty = new Set();
+    for (const c of changes) {
+      for (const p of PANELS) {
+        if (!p.path) continue;
+        if (c.path === p.path || c.path.startsWith(p.path + '.')) {
+          dirty.add(p.id);
+        }
+      }
+    }
+    return dirty;
+  },
+
   renderSidebar() {
     const warnings = this.validate();
     const byPanel = {};
     warnings.forEach((w) => { byPanel[w.panel] = (byPanel[w.panel] || 0) + 1; });
+    const dirty = this.dirtyPanelSet();
+
     document.getElementById('sidebar').innerHTML = PANELS.map((p) => {
       if (p.group) return `<div class="group">${esc(p.group)}</div>`;
-      const arr = p.type === 'objects' ? getPath(this.data, p.path) : null;
-      const right = byPanel[p.id] ? `<span class="warn-badge">${byPanel[p.id]}!</span>`
+      const arr = p.type === 'objects' ? list(getPath(this.data, p.path)) : null;
+      const pip = dirty.has(p.id) ? '<span class="dirty-pip" title="Has unpublished changes"></span>' : '';
+      const count = byPanel[p.id] ? `<span class="warn-badge">${byPanel[p.id]}!</span>`
         : (p.id === 'dashboard' && warnings.length ? `<span class="warn-badge">${warnings.length}!</span>`
         : (Array.isArray(arr) ? `<span class="count">${arr.length}</span>` : ''));
-      return `<a href="#${p.id}" data-id="${p.id}" class="${p.id === this.current ? 'active' : ''}">${esc(p.label)}${right}</a>`;
+      const icon = ICON.nav[p.id] || '';
+      return `<a href="#${p.id}" data-id="${p.id}" class="${p.id === this.current ? 'active' : ''}">${icon}<span class="nav-label">${esc(p.label)}</span><span class="nav-meta">${pip}${count}</span></a>`;
     }).join('');
   },
 
-  show(id) {
+  toggleSidebar() {
+    const layout = document.getElementById('layout');
+    if (window.innerWidth <= 960) {
+      document.getElementById('sidebar').classList.toggle('open');
+      return;
+    }
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+    this.sidebarAutoCollapsed = false;
+    layout.classList.toggle('sidebar-collapsed', this.sidebarCollapsed);
+    requestAnimationFrame(() => this.fitDesktopPreview());
+  },
+
+  show(id, opts = {}) {
     const panel = PANELS.find((p) => p.id === id) || PANELS.find((p) => p.id === 'dashboard');
     this.current = panel.id;
     document.querySelectorAll('#sidebar a').forEach((a) => a.classList.toggle('active', a.dataset.id === panel.id));
     document.getElementById('sidebar').classList.remove('open');
     const el = document.getElementById('content');
-    el.innerHTML = panel.special === 'dashboard' ? this.renderDashboard() : this.renderPanel(panel);
+    try {
+      el.innerHTML = panel.special === 'dashboard' ? this.renderDashboard() : this.renderPanel(panel);
+    } catch (err) {
+      console.error(err);
+      el.innerHTML = `<div class="banner warn"><span>This section could not be displayed: ${esc(err.message)}. Your data is untouched; use the JSON view to inspect it.</span></div>`;
+    }
     fitTextareas(el);
     if (history.replaceState) history.replaceState(null, '', '#' + panel.id);
+    if (opts.scrollKey) {
+      const target = el.querySelector(`[data-key="${CSS.escape(opts.scrollKey)}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (opts.focusFirst) {
+          const inp = target.querySelector('input,textarea,select');
+          if (inp) setTimeout(() => inp.focus(), 140);
+        }
+      }
+    }
+    this.syncPreviewAnchor(panel);
   },
 
-  /* dashboard */
+  jumpTo(panelId, itemKey = null, focusFirst = false) {
+    if (itemKey) {
+      this.open.add(itemKey);
+      this.filters[panelId] = '';
+    }
+    this.show(panelId, { scrollKey: itemKey, focusFirst });
+    if (!itemKey) window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  quickAdd(panelId) {
+    const panel = PANELS.find((p) => p.id === panelId);
+    if (!panel || panel.type !== 'objects') return this.show(panelId);
+    this.filters[panelId] = '';
+    this.current = panelId;
+    this.addObject(panel.path, encodeURIComponent(JSON.stringify(panel.template || {})), !!panel.prepend);
+    const idx = panel.prepend ? 0 : Math.max(0, (getPath(this.data, panel.path) || []).length - 1);
+    this.show(panelId, { scrollKey: `${panel.path}.${idx}`, focusFirst: true });
+  },
+
+  /* ── Dashboard ── */
   renderDashboard() {
     const warnings = this.validate();
     const changes = diffPaths(this.base, this.data);
-    const draftBanner = this.draft ? `<div class="banner warn"><span>You have an unsaved draft from ${new Date(this.draft.savedAt).toLocaleString()}.</span><span class="spacer"></span>
-      <button class="btn btn-sm" type="button" onclick="App.restoreDraft()">Restore draft</button><button class="btn btn-ghost btn-sm" type="button" onclick="App.discardDraft()">Discard</button></div>` : '';
-    const roBanner = this.readOnly ? `<div class="banner info"><span>Read-only mode: you can edit, preview and download the JSON, but not commit. Sign in with GitHub to publish.</span></div>` : '';
-    return `<div class="panel-head"><div><h2>Dashboard</h2><p>Edit a section on the left, check it in Preview, then Publish. The academic page rebuilds on GitHub about a minute after each commit.</p></div></div>
-      ${draftBanner}${roBanner}
-      <div class="cards">
-        <div class="card"><h3>Changes</h3><p>${changes.length ? `${changes.length} field${changes.length > 1 ? 's' : ''} changed since the last commit.` : 'No unpublished changes.'}</p>
-          <button class="btn btn-primary btn-sm" type="button" onclick="App.openPublish()" ${changes.length ? '' : 'disabled'}>Review &amp; publish</button></div>
-        <div class="card"><h3>CV (PDF)</h3><p>Generated from your data and rebuilt on every publish (edit wording under <em>CV settings</em>). Uploading a PDF overrides it until the next publish.</p>
+    const fmt = (v) => v === undefined ? '∅' : (typeof v === 'string' ? v : JSON.stringify(v));
+    const cut = (s, n = 72) => (s.length > n ? s.slice(0, n) + '…' : s);
+
+    const draftBanner = this.draft ? `<div class="banner warn">
+      <span>Unsaved draft from ${new Date(this.draft.savedAt).toLocaleString()}.</span><span class="spacer"></span>
+      <button class="btn btn-sm" type="button" onclick="App.restoreDraft()">Restore draft</button>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="App.discardDraft()">Discard</button>
+    </div>` : '';
+
+    const roBanner = this.readOnly ? `<div class="banner info">
+      <span>Read-only session — edits stay local and can be previewed or exported as JSON.</span><span class="spacer"></span>
+      <button class="btn btn-sm" type="button" onclick="signInFromApp()">Sign in with GitHub</button>
+    </div>` : '';
+
+    const stats = [
+      { id: 'research', num: list(this.data.research).length, lbl: 'Publications' },
+      { id: 'projects', num: list(this.data.projects).length, lbl: 'Projects' },
+      { id: 'experience', num: list(this.data.experience).length, lbl: 'Experience' },
+      { id: 'honors', num: list(getPath(this.data, 'classic.honors')).length, lbl: 'Honours' },
+    ];
+
+    const changesBlock = changes.length ? `<div class="dash-changes">
+      <div class="dash-changes-head">
+        <h3>Unpublished changes (${changes.length})</h3>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-xs" type="button" onclick="App.discardAllChanges()">Revert all</button>
+          <button class="btn btn-primary btn-xs" type="button" onclick="App.openPublish()">${this.readOnly ? 'Review diff' : 'Review & publish'}</button>
+        </div>
+      </div>
+      <div class="dash-changes-list">${changes.slice(0, 30).map((c) => `
+        <div class="change-row">
+          <span class="change-path">${esc(c.path)}</span>
+          <span class="change-val">${esc(cut(fmt(c.to)))}</span>
+          <div class="change-acts">
+            <button class="btn btn-ghost btn-xs" type="button" onclick="App.jumpToPath('${esc(c.path)}')">Jump</button>
+            <button class="btn btn-ghost btn-xs" type="button" onclick="App.revertPath('${esc(revertArg(c))}')">Revert</button>
+          </div>
+        </div>`).join('')}${changes.length > 30 ? `<div class="change-row"><span class="change-val">…and ${changes.length - 30} more</span></div>` : ''}
+      </div>
+    </div>` : '';
+
+    return `<div class="panel-head">
+      <div class="panel-head-left">
+        <h2>Publishing desk</h2>
+        <p>One source for your Academic page, Nerd Mode, and LaTeX CV. Press <kbd class="kbd">Ctrl K</kbd> to jump anywhere or <kbd class="kbd">Ctrl \\</kbd> for live preview.</p>
+      </div>
+    </div>
+    ${draftBanner}${roBanner}
+    <div class="quick-strip">
+      <div class="section-kicker">Quick actions</div>
+      <div class="quick-grid">
+        <button class="quick-btn" type="button" onclick="App.quickAdd('news')">${ICON.plus}Add news</button>
+        <button class="quick-btn" type="button" onclick="App.quickAdd('research')">${ICON.plus}Add publication</button>
+        <button class="quick-btn" type="button" onclick="App.openBibtex()">${ICON.nav.research}Paste BibTeX</button>
+        <button class="quick-btn" type="button" onclick="App.quickAdd('projects')">${ICON.plus}Add project</button>
+        <button class="quick-btn" type="button" onclick="App.quickAdd('honors')">${ICON.plus}Add honour</button>
+        <button class="quick-btn" type="button" onclick="App.show('classic')">Edit bio &amp; seeking</button>
+        <button class="quick-btn" type="button" onclick="App.show('education')">Update CPI / grade</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      ${stats.map((s) => `<button class="stat-card" type="button" onclick="App.show('${s.id}')"><div class="stat-num">${s.num}</div><div class="stat-lbl">${esc(s.lbl)}</div></button>`).join('')}
+    </div>
+
+    ${changesBlock}
+
+    <div class="cards">
+      <div class="card">
+        <h3>CV (PDF)</h3>
+        <p>Auto-rebuilt via LaTeX on every publish from shared sections and <em>CV settings</em>. Uploading a PDF overrides it until the next data commit.</p>
+        <div class="card-actions">
           <input type="file" id="cv-file" accept="application/pdf" hidden onchange="App.uploadCV(this.files[0])">
           <button class="btn btn-sm" type="button" onclick="document.getElementById('cv-file').click()" ${this.readOnly ? 'disabled' : ''}>Upload PDF</button>
-          <a class="btn btn-ghost btn-sm" href="CV.pdf" target="_blank" rel="noopener">View current</a></div>
-        <div class="card"><h3>Site</h3><p>Repository <code>${esc(CONFIG.repo)}</code>, branch <code>${esc(CONFIG.branch)}</code>.</p>
-          <a class="btn btn-ghost btn-sm" href="./" target="_blank" rel="noopener">Academic ↗</a>
-          <a class="btn btn-ghost btn-sm" href="nerd.html" target="_blank" rel="noopener">Nerd ↗</a>
-          <a class="btn btn-ghost btn-sm" href="https://github.com/${esc(CONFIG.repo)}/actions" target="_blank" rel="noopener">Builds ↗</a></div>
+          <a class="btn btn-ghost btn-sm" href="CV.pdf" target="_blank" rel="noopener">View CV.pdf ↗</a>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="App.show('cv')">CV settings</button>
+        </div>
       </div>
-      <h3 style="font-size:.85rem;margin-bottom:.5rem">Checks</h3>
-      <ul class="warnings">${warnings.length ? warnings.map((w) => `<li onclick="App.show('${w.panel}')">${esc(w.msg)}</li>`).join('') : '<li class="ok">No problems found.</li>'}</ul>`;
+      <div class="card">
+        <h3>Live site &amp; builds</h3>
+        <p>Repository <code>${esc(CONFIG.repo)}</code> on branch <code>${esc(CONFIG.branch)}</code>. Commits trigger a ~1 minute rebuild.</p>
+        <div class="card-actions">
+          <a class="btn btn-sm" href="./" target="_blank" rel="noopener">Academic ↗</a>
+          <a class="btn btn-sm" href="nerd.html" target="_blank" rel="noopener">Nerd Mode ↗</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/${esc(CONFIG.repo)}/actions" target="_blank" rel="noopener">Actions ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-kicker">Sanity checks</div>
+    <ul class="warnings">${warnings.length
+      ? warnings.map((w) => `<li onclick="App.jumpTo('${w.panel}',${w.key ? `'${esc(w.key)}'` : 'null'},true)"><span>${esc(w.msg)}</span><span class="btn btn-ghost btn-xs">Fix →</span></li>`).join('')
+      : '<li class="ok">All checks passed — no broken URLs, missing required fields, or grade mismatches.</li>'}</ul>`;
   },
 
   validate() {
     const d = this.data, out = [];
-    const add = (panel, msg) => out.push({ panel, msg });
-    (d.research || []).forEach((p, i) => {
-      const n = `Publication ${i + 1}${p.title ? ` ("${p.title.slice(0, 40)}…")` : ''}`;
-      if (!p.title) add('research', `${n}: missing title.`);
-      if (!p.year) add('research', `${n}: missing year.`);
-      if (!p.authors) add('research', `${n}: missing authors.`);
-      if (!p.venue && !p.publication) add('research', `${n}: missing venue.`);
-      if (/under review/i.test(p.status || '') && p.venue) add('research', `${n}: under-review papers should not name a venue.`);
+    const add = (panel, msg, key = null) => out.push({ panel, msg, key });
+    list(d.research).forEach((p, i) => {
+      const title = String(p.title || '');
+      const n = `Publication ${i + 1}${title ? ` (“${title.slice(0, 38)}${title.length > 38 ? '…' : ''}”)` : ''}`;
+      const k = `research.${i}`;
+      if (!p.title) add('research', `${n}: missing title.`, k);
+      if (!p.year) add('research', `${n}: missing year.`, k);
+      if (!p.authors) add('research', `${n}: missing authors.`, k);
+      if (!p.venue && !p.publication) add('research', `${n}: missing venue.`, k);
     });
-    const urlCheck = (panel, label, u) => { if (u && !isValidUrl(u)) add(panel, `${label}: "${u}" does not look like a URL.`); };
-    (d.projects || []).forEach((p) => { urlCheck('projects', p.title, p.githubUrl); urlCheck('projects', p.title, p.liveUrl); });
-    (d.socialLinks || []).forEach((s) => urlCheck('socialLinks', s.platform, s.url));
-    (d.research || []).forEach((p) => { urlCheck('research', p.title, p.url); urlCheck('research', p.title, p.pdf); });
-    // the same grade written two different ways is the most common inconsistency
+    const urlCheck = (panel, label, u, key) => { if (u && !isValidUrl(u)) add(panel, `${label || 'Item'}: “${u}” does not look like a valid URL.`, key); };
+    list(d.projects).forEach((p, i) => { urlCheck('projects', p.title, p.githubUrl, `projects.${i}`); urlCheck('projects', p.title, p.liveUrl, `projects.${i}`); });
+    list(d.socialLinks).forEach((s, i) => urlCheck('socialLinks', s.platform, s.url, `socialLinks.${i}`));
+    list(d.research).forEach((p, i) => { urlCheck('research', p.title, p.url, `research.${i}`); urlCheck('research', p.title, p.pdf, `research.${i}`); urlCheck('research', p.title, p.code, `research.${i}`); });
+    list(d.blogs).forEach((b, i) => urlCheck('blogs', b.title, b.url, `blogs.${i}`));
+
     const text = JSON.stringify(d);
     const cgpas = new Set([...text.matchAll(/CGPA[^0-9]{0,12}(\d\.\d{1,2})/gi)].map((m) => m[1]));
-    if (cgpas.size > 1) add('education', `CGPA appears with different values: ${[...cgpas].join(', ')}.`);
+    if (cgpas.size > 1) add('education', `CGPA appears with different values across sections: ${[...cgpas].join(', ')}.`);
     const words = /(most prestigious|world'?s biggest|biggest|largest|nationalist)/i;
     const hits = [...new Set((text.match(new RegExp(words, 'gi')) || []).map((w) => w.toLowerCase()))];
-    if (hits.length) add('dashboard', `Wording academics discount: ${hits.join(', ')}. State the fact and the selection rate instead.`);
-    if (d.classic && d.classic.news && d.classic.news.some((n) => !n.date)) add('news', 'A news item has no date.');
+    if (hits.length) add('dashboard', `Superlative wording academics discount: ${hits.join(', ')}. State facts and selection rates instead.`);
+    list(d.classic && d.classic.news).forEach((n, i) => { if (!n.date) add('news', `News item ${i + 1} is missing a date.`, `classic.news.${i}`); });
     return out;
   },
 
-  /* generic panel renderer */
+  /* ── Panel & Field Renderers ── */
   renderPanel(panel) {
-    const where = panel.where ? `<span class="where">${esc(panel.where)}</span>` : '';
-    const head = `<div class="panel-head"><div><h2>${esc(panel.label)}${where}</h2>${panel.help ? `<p>${esc(panel.help)}</p>` : ''}</div></div>`;
-    if (panel.type === 'objects') return head + this.renderObjects(panel, panel.path);
+    const scopes = (panel.where || []).map((w) => `<span class="where">${esc(w)}</span>`).join('');
+    let actions = '';
+    if (panel.type === 'objects') {
+      const tpl = encodeURIComponent(JSON.stringify(panel.template || {}));
+      const bibBtn = panel.bibtex ? `<button class="btn btn-sm" type="button" onclick="App.openBibtex()">Paste BibTeX</button>` : '';
+      actions = `<div class="panel-head-actions">${bibBtn}<button class="btn btn-primary btn-sm" type="button" onclick="App.addObject('${panel.path}','${tpl}',${!!panel.prepend})">${ICON.plus}Add ${esc(addNoun(panel.label))}</button></div>`;
+    }
+    const head = `<div class="panel-head">
+      <div class="panel-head-left">
+        <h2>${esc(panel.label)} <span class="scope-tags">${scopes}</span></h2>
+        ${panel.help ? `<p>${esc(panel.help)}</p>` : ''}
+      </div>${actions}
+    </div>`;
+    if (panel.type === 'objects') return head + this.renderObjects(panel, panel.path, true);
     return head + this.renderFields(panel.fields, panel.path);
   },
 
   renderFields(fields, base) {
     return fields.map((f) => this.renderField(f, base)).join('');
+  },
+
+  renderHtmlInput(id, path, v, rows = 3, aria = '') {
+    const safeId = esc(id);
+    const hasMarkup = /<[a-z]/i.test(String(v || ''));
+    return `<div class="rt-wrap">
+      <div class="rt-bar" data-rt-for="${safeId}">
+        <button type="button" onclick="App.wrapHtml('${safeId}','strong')" title="Bold"><strong>B</strong></button>
+        <button type="button" onclick="App.wrapHtml('${safeId}','em')" title="Italic"><em>I</em></button>
+        <button type="button" onclick="App.openLinkBar('${safeId}')" title="Insert link">Link</button>
+        <button type="button" onclick="App.wrapHtml('${safeId}','code')" title="Inline code">&lt;/&gt;</button>
+        <span class="rt-hint">HTML supported</span>
+        <div class="rt-link-pop" id="lpop-${safeId}">
+          <input type="url" id="lurl-${safeId}" placeholder="https://…" onkeydown="if(event.key==='Enter'){event.preventDefault();App.applyLink('${safeId}')}">
+          <button class="btn btn-primary btn-xs" type="button" onclick="App.applyLink('${safeId}')">Apply</button>
+          <button class="btn btn-ghost btn-xs" type="button" onclick="App.closeLinkBar('${safeId}')">Cancel</button>
+        </div>
+      </div>
+      <textarea id="${safeId}" rows="${rows}" data-path="${path}" data-html="1" ${aria ? `aria-label="${esc(aria)}"` : ''}>${esc(v)}</textarea>
+      <div class="rt-preview" id="prev-${safeId}" ${hasMarkup ? '' : 'hidden'}>${hasMarkup ? sanitizePreviewHtml(v) : ''}</div>
+    </div>`;
   },
 
   renderField(f, base) {
@@ -693,58 +1855,141 @@ const App = {
     const v = getPath(this.data, path);
     const help = f.help ? `<small>${esc(f.help)}</small>` : '';
     const id = 'f-' + path.replace(/\W/g, '-');
+
     switch (f.type) {
-      case 'textarea': case 'html':
-        return `<div class="field"><label for="${id}">${esc(f.label)}</label><textarea id="${id}" rows="${f.type === 'html' ? 3 : 2}" data-path="${path}">${esc(v)}</textarea>${help}</div>`;
-      case 'select':
-        return `<div class="field"><label for="${id}">${esc(f.label)}</label><select id="${id}" data-path="${path}">${f.options.map((o) => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${help}</div>`;
+      case 'html':
+        return `<div class="field"><label for="${id}">${esc(f.label)}</label>${this.renderHtmlInput(id, path, v, 3)}${help}</div>`;
+      case 'textarea':
+        return `<div class="field"><label for="${id}">${esc(f.label)}</label><textarea id="${id}" rows="2" data-path="${path}">${esc(v)}</textarea>${help}</div>`;
+      case 'select': {
+        const cur = String(v ?? '');
+        if (f.options.length <= 4) {
+          const btns = f.options.map((o) => {
+            const on = o.toLowerCase() === cur.toLowerCase() || (!cur && o === f.options[0]);
+            return `<button type="button" class="${on ? 'on' : ''}" onclick="App.setSelect('${esc(path)}','${esc(o)}',this)">${esc(o)}</button>`;
+          }).join('');
+          return `<div class="field"><span class="lbl">${esc(f.label)}</span><div class="field-seg" role="radiogroup" aria-label="${esc(f.label)}">${btns}</div>${help}</div>`;
+        }
+        const opts = f.options.map((o) => {
+          const sel = o.toLowerCase() === cur.toLowerCase();
+          return `<option value="${esc(o)}" ${sel ? 'selected' : ''}>${esc(o)}</option>`;
+        }).join('');
+        return `<div class="field"><label for="${id}">${esc(f.label)}</label><select id="${id}" data-path="${path}">${opts}</select>${help}</div>`;
+      }
       case 'bool': {
         const checked = v === undefined ? !!f.default : !!v;
         return `<label class="check"><input type="checkbox" data-path="${path}" data-bool="1" ${checked ? 'checked' : ''}>${esc(f.label)}</label>`;
       }
-      case 'csv':
-        return `<div class="field"><label for="${id}">${esc(f.label)}</label><input type="text" id="${id}" data-path="${path}" data-csv="1" value="${esc((v || []).join(', '))}">${help}</div>`;
+      case 'chips': {
+        const arr = Array.isArray(v) ? v : [];
+        const chips = arr.map((tag, idx) => `<span class="chip">${esc(tag)}<button type="button" aria-label="Remove ${esc(tag)}" onclick="App.removeChip('${path}',${idx})">×</button></span>`).join('');
+        return `<div class="field"><label for="${id}">${esc(f.label)}</label>
+          <div class="chips-box" onclick="document.getElementById('${id}').focus()">
+            ${chips}
+            <input class="chips-input" type="text" id="${id}" data-chips-path="${path}" placeholder="${arr.length ? 'Add tag…' : 'Type and press Enter…'}">
+          </div>${help}</div>`;
+      }
       case 'strings': case 'htmlStrings': {
         const arr = Array.isArray(v) ? v : [];
         const multi = f.type === 'htmlStrings';
-        const rows = arr.map((s, i) => `<div class="string${multi ? ' multi' : ''}">
-            <textarea rows="1" data-path="${path}.${i}" ${multi ? '' : 'data-single="1"'} aria-label="${esc(f.label)} ${i + 1}">${esc(s)}</textarea>
-            ${rowActions(`App.move('${path}',${i},-1)`, `App.move('${path}',${i},1)`, `App.remove('${path}',${i})`, i, arr.length, false)}</div>`).join('');
+        const rows = arr.map((s, i) => {
+          const rowId = `${id}-${i}`;
+          const ctrl = multi
+            ? this.renderHtmlInput(rowId, `${path}.${i}`, s, 2, `${f.label} ${i + 1}`)
+            : `<textarea id="${rowId}" rows="1" data-path="${path}.${i}" data-single="1" aria-label="${esc(f.label)} ${i + 1}">${esc(s)}</textarea>`;
+          return `<div class="string${multi ? ' multi' : ''}">${ctrl}${rowActions(path, i, arr.length, false)}</div>`;
+        }).join('');
         return `<div class="field"><span class="lbl">${esc(f.label)}</span>${help}<div class="strings">${rows}</div>
           <button class="add-row" type="button" onclick="App.addString('${path}')">${ICON.plus}Add ${esc(addNoun(f.label))}</button></div>`;
       }
       case 'objects':
-        return `<div class="field"><span class="lbl">${esc(f.label)}</span>${this.renderObjects(f, path)}</div>`;
+        return `<div class="field"><span class="lbl">${esc(f.label)}</span>${this.renderObjects(f, path, false)}</div>`;
       default:
         return `<div class="field"><label for="${id}">${esc(f.label)}</label><input type="${f.type === 'url' ? 'url' : 'text'}" id="${id}" data-path="${path}" ${f.type === 'url' ? 'data-url="1"' : ''} value="${esc(v)}">${help}</div>`;
     }
   },
 
-  renderObjects(spec, path) {
-    const arr = getPath(this.data, path) || [];
-    const titleOf = (it) => (typeof spec.title === 'function' ? spec.title(it) : it[spec.title]) || 'Untitled';
+  renderObjects(spec, path, topLevel) {
+    const arr = list(getPath(this.data, path));
+    const baseArr = list(getPath(this.base, path));
+    const filterQ = topLevel ? (this.filters[spec.id] || '').trim().toLowerCase() : '';
+    const hasAcademic = (spec.item || []).some((f) => f.key === 'academic');
+    const titleOf = (it) => (typeof spec.title === 'function' ? spec.title(it) : it && it[spec.title]) || 'Untitled';
+
+    let visibleCount = 0;
     const items = arr.map((it, i) => {
       const key = `${path}.${i}`;
       const open = this.open.has(key);
       const sub = spec.sub ? spec.sub(it) : '';
       const pill = spec.pill ? spec.pill(it) : null;
-      const hidden = it && it.academic === false && spec.item.some((f) => f.key === 'academic');
-      return `<div class="item ${open ? 'open' : ''}" data-key="${key}">
+      const matches = !filterQ || JSON.stringify(it).toLowerCase().includes(filterQ);
+      if (matches) visibleCount++;
+      const isDirty = JSON.stringify(it) !== JSON.stringify(baseArr[i]);
+      const acadOn = it && it.academic !== false;
+
+      const visBtn = hasAcademic
+        ? `<button class="vis-toggle${acadOn ? '' : ' off'}" type="button" title="${acadOn ? 'Shown on Academic page (click to hide)' : 'Hidden from Academic page (click to show)'}" onclick="event.stopPropagation();App.toggleAcademic('${key}')">${acadOn ? 'Academic' : 'Nerd only'}</button>`
+        : '';
+
+      return `<div class="item ${open ? 'open' : ''} ${matches ? '' : 'is-hidden'}" data-key="${key}" data-list="${path}" data-index="${i}">
         <div class="item-head" onclick="App.toggle('${key}', this)">
-          <span class="chev">${ICON.chev}</span><span class="t">${esc(stripTags(titleOf(it)))}</span>
-          ${pill ? `<span class="pill">${esc(pill)}</span>` : ''}${hidden && !pill ? '<span class="pill off">academic</span>' : ''}
+          <span class="drag-handle" draggable="true" title="Drag to reorder" onclick="event.stopPropagation()" ondragstart="App.dragStart(event,'${path}',${i})" ondragend="App.dragEnd()">${ICON.grip}</span>
+          <span class="chev">${ICON.chev}</span>
+          ${isDirty ? '<span class="item-dirty" title="Modified"></span>' : ''}
+          <span class="t">${esc(stripTags(titleOf(it)))}</span>
+          ${pill ? `<span class="pill">${esc(pill)}</span>` : ''}
+          ${visBtn}
           ${sub ? `<span class="sub">${esc(sub)}</span>` : ''}
-          ${rowActions(`App.move('${path}',${i},-1)`, `App.move('${path}',${i},1)`, `App.remove('${path}',${i},true)`, i, arr.length, true)}
+          ${rowActions(path, i, arr.length, true)}
         </div>
         <div class="item-body">${open ? this.renderFields(spec.item, key) : ''}</div>
       </div>`;
     }).join('');
+
+    const allOpen = arr.length > 0 && arr.every((_, i) => this.open.has(`${path}.${i}`));
+    const toolbar = topLevel && arr.length > 1 ? `<div class="list-bar">
+      <div class="filter-box">
+        ${ICON.search}
+        <input type="text" id="list-filter" value="${esc(this.filters[spec.id] || '')}" placeholder="Filter ${esc(spec.label.toLowerCase())}…" oninput="App.setFilter('${spec.id}', this.value)">
+        ${filterQ ? `<button class="filter-clear" type="button" aria-label="Clear filter" onclick="App.setFilter('${spec.id}','')">${ICON.x}</button>` : ''}
+      </div>
+      <span class="list-meta">${filterQ ? `${visibleCount} of ${arr.length}` : `${arr.length} items`}</span>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="App.toggleAll('${path}',${arr.length},${!allOpen})">${allOpen ? 'Collapse all' : 'Expand all'}</button>
+    </div>` : '';
+
     const tpl = encodeURIComponent(JSON.stringify(spec.template || {}));
-    return `<div class="items">${items || '<p class="empty">Nothing here yet.</p>'}</div>
-      <button class="add-row" type="button" onclick="App.addObject('${path}','${tpl}')">${ICON.plus}Add ${esc(addNoun(spec.label))}</button>`;
+    const emptyMsg = arr.length ? (visibleCount ? '' : '<p class="empty">No items match your filter.</p>') : '<p class="empty">Nothing here yet.</p>';
+    return `${toolbar}
+      <div class="items" data-list="${path}" ondragover="App.dragOver(event)" ondragleave="App.dragLeave(event)" ondrop="App.drop(event,'${path}')">${items}${emptyMsg}</div>
+      <button class="add-row" type="button" onclick="App.addObject('${path}','${tpl}',${!!spec.prepend})">${ICON.plus}Add ${esc(addNoun(spec.label))}${spec.prepend ? ' at top' : ''}</button>`;
   },
 
-  /* edits */
+  /* ── List & Item Interactions ── */
+  setFilter(panelId, val) {
+    this.filters[panelId] = val;
+    const panel = PANELS.find((p) => p.id === panelId);
+    if (!panel) return;
+    const q = val.trim().toLowerCase();
+    const arr = list(getPath(this.data, panel.path));
+    let vis = 0;
+    document.querySelectorAll(`.items[data-list="${panel.path}"] > .item`).forEach((node) => {
+      const idx = Number(node.dataset.index);
+      const match = !q || JSON.stringify(arr[idx]).toLowerCase().includes(q);
+      node.classList.toggle('is-hidden', !match);
+      if (match) vis++;
+    });
+    const meta = document.querySelector('.list-meta');
+    if (meta) meta.textContent = q ? `${vis} of ${arr.length}` : `${arr.length} items`;
+  },
+
+  toggleAll(path, len, expand) {
+    for (let i = 0; i < len; i++) {
+      const k = `${path}.${i}`;
+      if (expand) this.open.add(k); else this.open.delete(k);
+    }
+    this.rerender();
+  },
+
   toggle(key, head) {
     const item = head.parentElement;
     if (this.open.has(key)) { this.open.delete(key); item.classList.remove('open'); return; }
@@ -755,88 +2000,475 @@ const App = {
     fitTextareas(item);
     item.classList.add('open');
   },
-  rerender() { const y = window.scrollY; this.show(this.current); window.scrollTo(0, y); this.renderSidebar(); },
-  addObject(path, tpl) {
-    const arr = getPath(this.data, path) || [];
-    if (!getPath(this.data, path)) setPath(this.data, path, arr);
-    arr.push(JSON.parse(decodeURIComponent(tpl)));
-    this.open.add(`${path}.${arr.length - 1}`);
-    this.changed(); this.rerender();
+
+  toggleAcademic(key) {
+    const it = getPath(this.data, key);
+    if (!it) return;
+    this.pushUndo(true);
+    it.academic = it.academic === false ? true : false;
+    this.changed();
+    this.rerender();
   },
-  addString(path) {
-    const arr = getPath(this.data, path) || [];
-    if (!getPath(this.data, path)) setPath(this.data, path, arr);
-    arr.push('');
-    this.changed(); this.rerender();
+
+  remapOpen(path, fn) {
+    const next = new Set();
+    const prefix = path + '.';
+    for (const k of this.open) {
+      if (!k.startsWith(prefix)) { next.add(k); continue; }
+      const rest = k.slice(prefix.length);
+      const m = rest.match(/^(\d+)(.*)$/);
+      if (!m) { next.add(k); continue; }
+      const newIdx = fn(Number(m[1]));
+      if (newIdx !== null && newIdx >= 0) next.add(`${path}.${newIdx}${m[2]}`);
+    }
+    this.open = next;
   },
-  remove(path, i, confirmIt) {
+
+  rerender() {
+    const y = window.scrollY;
+    this.show(this.current);
+    window.scrollTo(0, y);
+    this.renderSidebar();
+  },
+
+  addObject(path, tpl, prepend = false) {
+    this.pushUndo(true);
+    let arr = getPath(this.data, path);
+    if (!Array.isArray(arr)) { arr = []; setPath(this.data, path, arr); }
+    const obj = JSON.parse(decodeURIComponent(tpl));
+    if (prepend) {
+      arr.unshift(obj);
+      this.remapOpen(path, (idx) => idx + 1);
+      this.open.add(`${path}.0`);
+    } else {
+      arr.push(obj);
+      this.open.add(`${path}.${arr.length - 1}`);
+    }
+    this.changed();
+    this.rerender();
+    const key = prepend ? `${path}.0` : `${path}.${arr.length - 1}`;
+    const node = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    if (node) {
+      node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const inp = node.querySelector('input,textarea');
+      if (inp) setTimeout(() => inp.focus(), 100);
+    }
+  },
+
+  duplicate(path, i) {
     const arr = getPath(this.data, path);
-    if (!arr) return;
-    if (confirmIt && !confirm('Delete this item?')) return;
-    arr.splice(i, 1);
-    this.open = new Set([...this.open].filter((k) => !k.startsWith(path + '.')));
-    this.changed(); this.rerender();
+    if (!arr || !arr[i]) return;
+    this.pushUndo(true);
+    arr.splice(i + 1, 0, clone(arr[i]));
+    this.remapOpen(path, (idx) => (idx > i ? idx + 1 : idx));
+    this.open.add(`${path}.${i + 1}`);
+    this.changed();
+    this.rerender();
+    toast('Duplicated entry', 'ok');
   },
+
+  addString(path) {
+    this.pushUndo(true);
+    let arr = getPath(this.data, path);
+    if (!Array.isArray(arr)) { arr = []; setPath(this.data, path, arr); }
+    arr.push('');
+    this.changed();
+    this.rerender();
+    const inputs = document.querySelectorAll(`[data-path^="${path}."]`);
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  },
+
+  remove(path, i) {
+    const arr = getPath(this.data, path);
+    if (!arr || i < 0 || i >= arr.length) return;
+    this.pushUndo(true);
+    arr.splice(i, 1);
+    this.remapOpen(path, (idx) => (idx === i ? null : idx > i ? idx - 1 : idx));
+    this.changed();
+    this.rerender();
+    toast('Removed item', '', { label: 'Undo', fn: () => this.undo() });
+  },
+
   move(path, i, dir) {
     const arr = getPath(this.data, path);
     const j = i + dir;
     if (!arr || j < 0 || j >= arr.length) return;
+    this.pushUndo(true);
     [arr[i], arr[j]] = [arr[j], arr[i]];
-    this.open = new Set([...this.open].filter((k) => !k.startsWith(path + '.')));
-    this.changed(); this.rerender();
+    this.remapOpen(path, (idx) => (idx === i ? j : idx === j ? i : idx));
+    this.changed();
+    this.rerender();
   },
+
+  /* ── Drag-and-drop reorder ── */
+  dragStart(e, path, i) {
+    this.dragSrc = { path, index: i };
+    const item = e.target.closest('.item');
+    if (item) item.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', `${path}:${i}`); } catch (err) {}
+  },
+  dragOver(e) {
+    if (!this.dragSrc) return;
+    const item = e.target.closest('.item');
+    if (!item || item.dataset.list !== this.dragSrc.path) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    document.querySelectorAll('.item.drop-before,.item.drop-after').forEach((n) => n.classList.remove('drop-before', 'drop-after'));
+    const rect = item.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height / 2;
+    item.classList.add(after ? 'drop-after' : 'drop-before');
+  },
+  dragLeave(e) {
+    const item = e.target.closest('.item');
+    if (item) item.classList.remove('drop-before', 'drop-after');
+  },
+  drop(e, path) {
+    e.preventDefault();
+    if (!this.dragSrc || this.dragSrc.path !== path) return this.dragEnd();
+    const target = e.target.closest('.item');
+    if (!target || target.dataset.list !== path) return this.dragEnd();
+    const from = this.dragSrc.index;
+    const rect = target.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height / 2;
+    let to = Number(target.dataset.index) + (after ? 1 : 0);
+    if (from < to) to--;
+    this.dragEnd();
+    if (from === to) return;
+
+    const arr = getPath(this.data, path);
+    if (!arr) return;
+    this.pushUndo(true);
+    const [moved] = arr.splice(from, 1);
+    arr.splice(to, 0, moved);
+    this.remapOpen(path, (idx) => {
+      if (idx === from) return to;
+      if (from < to && idx > from && idx <= to) return idx - 1;
+      if (from > to && idx >= to && idx < from) return idx + 1;
+      return idx;
+    });
+    this.changed();
+    this.rerender();
+  },
+  dragEnd() {
+    this.dragSrc = null;
+    document.querySelectorAll('.item.dragging,.item.drop-before,.item.drop-after').forEach((n) => n.classList.remove('dragging', 'drop-before', 'drop-after'));
+  },
+
+  /* ── Inline HTML toolbar ── */
+  wrapHtml(id, tag) {
+    const ta = document.getElementById(id);
+    if (!ta) return;
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    const sel = ta.value.slice(start, end) || (tag === 'strong' ? 'bold text' : tag === 'em' ? 'italic text' : 'code');
+    const rep = `<${tag}>${sel}</${tag}>`;
+    this.pushUndo(true);
+    ta.setRangeText(rep, start, end, 'select');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    ta.focus();
+  },
+  openLinkBar(id) {
+    const pop = document.getElementById('lpop-' + id);
+    const inp = document.getElementById('lurl-' + id);
+    if (!pop || !inp) return;
+    pop.classList.add('show');
+    inp.value = 'https://';
+    inp.focus();
+    inp.select();
+  },
+  closeLinkBar(id) {
+    const pop = document.getElementById('lpop-' + id);
+    if (pop) pop.classList.remove('show');
+  },
+  applyLink(id) {
+    const ta = document.getElementById(id);
+    const inp = document.getElementById('lurl-' + id);
+    if (!ta || !inp) return;
+    const url = inp.value.trim();
+    if (!url || !isValidUrl(url)) { toast('Enter a valid URL', 'err'); return; }
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    const sel = ta.value.slice(start, end) || 'link text';
+    this.pushUndo(true);
+    ta.setRangeText(`<a href="${url}">${sel}</a>`, start, end, 'select');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    this.closeLinkBar(id);
+    ta.focus();
+  },
+
+  /* ── Tag Chips ── */
+  addChip(path, raw) {
+    const tags = String(raw || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (!tags.length) return;
+    this.pushUndo(true);
+    let arr = getPath(this.data, path);
+    if (!Array.isArray(arr)) { arr = []; setPath(this.data, path, arr); }
+    tags.forEach((t) => { if (!arr.includes(t)) arr.push(t); });
+    this.changed();
+    this.rerender();
+    const inp = document.querySelector(`[data-chips-path="${path}"]`);
+    if (inp) inp.focus();
+  },
+  removeChip(path, idx) {
+    const arr = getPath(this.data, path);
+    if (!Array.isArray(arr)) return;
+    this.pushUndo(true);
+    arr.splice(idx, 1);
+    this.changed();
+    this.rerender();
+    const inp = document.querySelector(`[data-chips-path="${path}"]`);
+    if (inp) inp.focus();
+  },
+
+  setSelect(path, val, btn) {
+    this.pushUndo(true);
+    setPath(this.data, path, val);
+    const pubStatus = path.match(/^research\.(\d+)\.status$/);
+    if (pubStatus) {
+      const low = String(val).toLowerCase();
+      setPath(this.data, `research.${pubStatus[1]}.type`, low.includes('review') ? 'under-review' : low);
+    }
+    if (btn && btn.parentElement) {
+      btn.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+      const itemNode = btn.closest('.item');
+      if (itemNode && itemNode.dataset.key) {
+        const panel = PANELS.find((p) => p.id === this.current);
+        const spec = panel && findSpecFor(panel, itemNode.dataset.key);
+        const it = getPath(this.data, itemNode.dataset.key);
+        if (spec && it) {
+          const headSub = itemNode.querySelector(':scope > .item-head .sub');
+          if (headSub && spec.sub) headSub.textContent = spec.sub(it) || '';
+          const headPill = itemNode.querySelector(':scope > .item-head .pill');
+          if (headPill && spec.pill) headPill.textContent = spec.pill(it) || '';
+        }
+      }
+    }
+    this.changed(true);
+  },
+
+  /* ── Field Inputs & Live Sync ── */
   onInput(e) {
     const el = e.target;
     const path = el.dataset && el.dataset.path;
     if (!path) return;
+    clearTimeout(this._undoT);
+    if (!this._typingSnap) {
+      this._typingSnap = JSON.stringify(this.data);
+    }
+    this._undoT = setTimeout(() => {
+      if (this._typingSnap && this._typingSnap !== JSON.stringify(this.data)) {
+        this.undoStack.push(this._typingSnap);
+        if (this.undoStack.length > 40) this.undoStack.shift();
+        this.redoStack = [];
+        this.lastStructural = false;
+        this.updateUndoButtons();
+      }
+      this._typingSnap = null;
+    }, 550);
+
     let val = el.value;
     if (el.dataset.bool) val = el.checked;
-    else if (el.dataset.csv) val = val.split(',').map((s) => s.trim()).filter(Boolean);
     else if (el.dataset.single && /\n/.test(val)) { val = val.replace(/\s*\n\s*/g, ' '); el.value = val; }
+
     setPath(this.data, path, val);
     if (el.dataset.url) el.closest('.field').classList.toggle('invalid', !isValidUrl(val));
-    // keep the paired legacy field in sync so both pages read the same fact
-    const m = path.match(/^research\.(\d+)\.status$/);
-    if (m) setPath(this.data, `research.${m[1]}.type`, val === 'under review' ? 'in-review' : val);
+
+    // Sync paired fields cleanly across Academic + Nerd + CV
+    const pubStatus = path.match(/^research\.(\d+)\.status$/);
+    if (pubStatus) {
+      const low = String(val).toLowerCase();
+      setPath(this.data, `research.${pubStatus[1]}.type`, low.includes('review') ? 'under-review' : low);
+    }
+    if (path === 'footer.nerdText') {
+      setPath(this.data, 'footer.text', val);
+    }
+
+    // Update inline rich-text preview if present
+    if (el.dataset.html) {
+      const prev = document.getElementById('prev-' + el.id);
+      if (prev) {
+        const hasMarkup = /<[a-z]/i.test(val);
+        prev.hidden = !hasMarkup;
+        if (hasMarkup) prev.innerHTML = sanitizePreviewHtml(val);
+      }
+    }
+
+    // Update collapsed header title/subtitle live while typing inside an expanded item
+    const itemNode = el.closest('.item');
+    if (itemNode && itemNode.dataset.key) {
+      const panel = PANELS.find((p) => p.id === this.current);
+      const spec = panel && findSpecFor(panel, itemNode.dataset.key);
+      if (spec) {
+        const it = getPath(this.data, itemNode.dataset.key);
+        const t = typeof spec.title === 'function' ? spec.title(it) : (it && it[spec.title]);
+        const headT = itemNode.querySelector(':scope > .item-head .t');
+        if (headT) headT.textContent = stripTags(t || 'Untitled');
+        const headSub = itemNode.querySelector(':scope > .item-head .sub');
+        if (headSub && spec.sub) headSub.textContent = spec.sub(it) || '';
+      }
+    }
+
     this.changed(true);
   },
-  changed(light) {
+
+  changed(light = false, skipDraft = false) {
     clearTimeout(this._t);
     this._t = setTimeout(() => {
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ data: this.data, baseSha: this.sha, savedAt: Date.now() })); } catch (e) {}
+      if (!skipDraft) {
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ data: this.data, baseSha: this.sha, savedAt: Date.now() })); } catch (e) {}
+      }
       this.pushPreview();
       if (light) this.renderSidebar();
-    }, 350);
+    }, 280);
     this.updateStatus();
   },
+
   updateStatus() {
     const n = diffPaths(this.base, this.data).length;
     document.getElementById('dot').classList.toggle('dirty', n > 0);
-    document.getElementById('status-msg').textContent = n ? `${n} unpublished change${n > 1 ? 's' : ''}` : 'Up to date';
+    document.getElementById('status-msg').textContent = n ? `${n} change${n > 1 ? 's' : ''}` : 'Up to date';
+    const pubBtn = document.getElementById('publish-btn');
+    if (pubBtn) {
+      if (this.readOnly) {
+        pubBtn.className = 'btn btn-sm';
+        pubBtn.textContent = n ? `Diff (${n})` : 'Review diff';
+        pubBtn.disabled = !n;
+      } else {
+        pubBtn.className = n ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+        pubBtn.textContent = n ? `Publish (${n})` : 'Publish';
+        pubBtn.disabled = !n;
+      }
+    }
   },
+
+  revertPath(path) {
+    this.pushUndo(true);
+    if (path.startsWith('del:')) {
+      deletePath(this.data, path.slice(4));
+    } else {
+      const orig = getPath(this.base, path);
+      if (orig === undefined) deletePath(this.data, path);
+      else setPath(this.data, path, clone(orig));
+    }
+    this.changed();
+    this.rerender();
+    if (document.getElementById('publish-modal').classList.contains('show')) this.openPublish();
+    toast(`Reverted ${path}`, 'ok');
+  },
+
+  discardAllChanges() {
+    if (!diffPaths(this.base, this.data).length) return;
+    this.pushUndo(true);
+    this.data = clone(this.base);
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    this.changed(false, true);
+    this.rerender();
+    toast('Reverted all changes', 'ok', { label: 'Undo', fn: () => this.undo() });
+  },
+
+  jumpToPath(path) {
+    this.closeModal('publish-modal');
+    for (const p of PANELS) {
+      if (!p.path) continue;
+      if (path === p.path || path.startsWith(p.path + '.')) {
+        const m = p.type === 'objects' ? path.slice(p.path.length + 1).match(/^(\d+)/) : null;
+        this.jumpTo(p.id, m ? `${p.path}.${m[1]}` : null, true);
+        return;
+      }
+    }
+    this.show('dashboard');
+  },
+
   restoreDraft() {
     if (!this.draft) return;
     if (this.draft.baseSha && this.sha && this.draft.baseSha !== this.sha) {
-      if (!confirm('The site data changed on GitHub since this draft was saved. Restoring will overwrite those newer changes when you publish. Restore anyway?')) return;
+      if (!confirm('The live data changed on GitHub since this draft was saved. Restore anyway?')) return;
     }
-    this.data = clone(this.draft.data); this.draft = null;
-    this.changed(); this.rerender(); toast('Draft restored', 'ok');
+    this.pushUndo(true);
+    this.data = clone(this.draft.data);
+    this.draft = null;
+    this.changed();
+    this.rerender();
+    toast('Draft restored', 'ok');
   },
   discardDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} this.draft = null; this.rerender(); },
 
-  /* preview */
+  /* ── Live Split Preview (resizable + desktop scaled + section sync) ── */
   togglePreview() {
     const layout = document.getElementById('layout');
     const on = !layout.classList.contains('with-preview');
     layout.classList.toggle('with-preview', on);
-    document.getElementById('preview-btn').classList.toggle('btn-primary', on);
-    if (on) this.reloadPreview();
+    const btn = document.getElementById('preview-btn');
+    btn.classList.toggle('btn-active', on);
+
+    if (on) {
+      if (window.innerWidth > 960 && window.innerWidth < 1540 && !this.sidebarCollapsed) {
+        this.sidebarCollapsed = true;
+        this.sidebarAutoCollapsed = true;
+        layout.classList.add('sidebar-collapsed');
+      }
+      this.reloadPreview();
+      requestAnimationFrame(() => this.fitDesktopPreview());
+    } else if (this.sidebarAutoCollapsed) {
+      this.sidebarCollapsed = false;
+      this.sidebarAutoCollapsed = false;
+      layout.classList.remove('sidebar-collapsed');
+    }
   },
+
+  setPreviewViewport(vp) {
+    this.previewViewport = vp;
+    document.querySelectorAll('#viewport-seg button').forEach((b) => b.classList.toggle('on', b.dataset.vp === vp));
+    document.getElementById('preview-stage').classList.toggle('mobile-mode', vp === 'mobile');
+    this.fitDesktopPreview();
+  },
+
+  fitDesktopPreview() {
+    const layout = document.getElementById('layout');
+    if (!layout.classList.contains('with-preview')) return;
+    const frame = document.getElementById('preview-frame');
+    const shell = document.getElementById('preview-shell');
+    if (!frame || !shell) return;
+    if (this.previewViewport === 'desktop') {
+      const availW = shell.clientWidth;
+      const availH = shell.clientHeight;
+      if (availW < 960 && availW > 120) {
+        const desktopW = 1280;
+        const scale = availW / desktopW;
+        frame.style.width = desktopW + 'px';
+        frame.style.height = Math.ceil(availH / scale) + 'px';
+        frame.style.transform = `scale(${scale.toFixed(4)})`;
+      } else {
+        frame.style.width = '100%';
+        frame.style.height = '100%';
+        frame.style.transform = 'none';
+      }
+    } else {
+      frame.style.width = '100%';
+      frame.style.height = '100%';
+      frame.style.transform = 'none';
+    }
+  },
+
+  togglePreviewSync() {
+    this.previewSync = !this.previewSync;
+    const b = document.getElementById('sync-btn');
+    b.textContent = this.previewSync ? 'Sync on' : 'Sync off';
+    b.classList.toggle('btn-active', this.previewSync);
+  },
+
   reloadPreview() {
     try { sessionStorage.setItem('portfolio-preview-data', JSON.stringify(this.data)); } catch (e) {}
     const page = document.querySelector('#preview-seg .on').dataset.page;
-    document.getElementById('preview-frame').src = `${page}?preview=1&t=${Date.now()}`;
+    document.getElementById('preview-open-tab').href = page;
+    const frame = document.getElementById('preview-frame');
+    frame.src = `${page}?preview=1&t=${Date.now()}`;
+    frame.onload = () => {
+      this.fitDesktopPreview();
+      const panel = PANELS.find((p) => p.id === this.current);
+      if (panel) setTimeout(() => this.syncPreviewAnchor(panel), 160);
+    };
   },
+
   pushPreview() {
     if (!document.getElementById('layout').classList.contains('with-preview')) return;
     try { sessionStorage.setItem('portfolio-preview-data', JSON.stringify(this.data)); } catch (e) {}
@@ -844,23 +2476,208 @@ const App = {
     if (f.contentWindow) f.contentWindow.postMessage({ type: 'livePreviewUpdate', data: clone(this.data) }, location.origin);
   },
 
-  /* publish */
+  syncPreviewAnchor(panel) {
+    if (!this.previewSync || !panel || !panel.anchor) return;
+    if (!document.getElementById('layout').classList.contains('with-preview')) return;
+    const page = document.querySelector('#preview-seg .on').dataset.page;
+    const key = page === 'nerd.html' ? 'nerd' : 'academic';
+    const anchor = panel.anchor[key];
+    if (!anchor) return;
+    try {
+      const frame = document.getElementById('preview-frame');
+      const win = frame && frame.contentWindow;
+      const doc = frame && frame.contentDocument;
+      const target = doc && doc.getElementById(anchor);
+      if (target && win) {
+        const top = Math.max(0, target.getBoundingClientRect().top + win.scrollY - 24);
+        win.scrollTo({ top, behavior: 'smooth' });
+      }
+    } catch (e) {}
+  },
+
+  restorePreviewWidth() {
+    try {
+      const w = Number(localStorage.getItem(PREVIEW_W_KEY));
+      if (w >= 360 && w <= 960) document.documentElement.style.setProperty('--preview-w', w + 'px');
+    } catch (e) {}
+  },
+
+  /* ── Command Palette (Ctrl+K) ── */
+  openPalette() {
+    const m = document.getElementById('cmd-modal');
+    const inp = document.getElementById('cmd-input');
+    m.classList.add('show');
+    inp.value = '';
+    this.cmdIdx = 0;
+    this.renderPalette('');
+    setTimeout(() => inp.focus(), 20);
+  },
+
+  buildPaletteIndex() {
+    const out = [];
+    // Actions
+    out.push({ group: 'Actions', title: 'Add news item', sub: 'Academic', keywords: 'new latest announcement', run: () => this.quickAdd('news') });
+    out.push({ group: 'Actions', title: 'Add publication', sub: 'Top of list', keywords: 'new paper research', run: () => this.quickAdd('research') });
+    out.push({ group: 'Actions', title: 'Paste BibTeX to add publication', sub: 'Auto-fill', keywords: 'bib scholar citation import', run: () => this.openBibtex() });
+    out.push({ group: 'Actions', title: 'Add project', sub: 'Projects', keywords: 'new repo software', run: () => this.quickAdd('projects') });
+    out.push({ group: 'Actions', title: 'Add honour', sub: 'Honours', keywords: 'new award scholarship', run: () => this.quickAdd('honors') });
+    out.push({ group: 'Actions', title: 'Toggle live preview', sub: 'Ctrl \\', keywords: 'split academic nerd', run: () => this.togglePreview() });
+    out.push({ group: 'Actions', title: 'Switch Warm Paper / Warm Espresso theme', sub: 'Theme', keywords: 'dark light mode colors', run: () => this.toggleTheme() });
+    out.push({ group: 'Actions', title: 'Review & publish changes', sub: 'Ctrl S', keywords: 'commit github push diff', run: () => this.openPublish() });
+    out.push({ group: 'Actions', title: 'View / import raw JSON', sub: 'JSON', keywords: 'export copy paste', run: () => this.showJSON() });
+
+    // Sections
+    PANELS.filter((p) => p.id).forEach((p) => {
+      out.push({
+        group: 'Sections',
+        title: p.label,
+        sub: (p.where || ['Workspace']).join(' · '),
+        keywords: (p.keywords || '') + ' ' + (p.path || ''),
+        run: () => this.jumpTo(p.id),
+      });
+    });
+
+    // Individual items across lists
+    PANELS.filter((p) => p.type === 'objects').forEach((p) => {
+      const arr = getPath(this.data, p.path) || [];
+      arr.forEach((it, idx) => {
+        const t = stripTags(typeof p.title === 'function' ? p.title(it) : (it && it[p.title]) || 'Untitled');
+        out.push({
+          group: 'Items',
+          title: t,
+          sub: p.label,
+          keywords: [p.label, it.venue, it.company, it.year, it.period, it.status, (it.technologies || []).join(' ')].filter(Boolean).join(' '),
+          run: () => this.jumpTo(p.id, `${p.path}.${idx}`, true),
+        });
+      });
+    });
+    return out;
+  },
+
+  renderPalette(query) {
+    const q = query.trim().toLowerCase();
+    const all = this.buildPaletteIndex();
+    let matched;
+    if (!q) {
+      matched = [...all.filter((x) => x.group === 'Actions').slice(0, 6), ...all.filter((x) => x.group === 'Sections').slice(0, 10)];
+    } else {
+      const score = (x) => {
+        const t = x.title.toLowerCase();
+        const s = x.sub.toLowerCase();
+        const k = (x.keywords || '').toLowerCase();
+        if (t === q) return 120 + (x.group === 'Items' ? 10 : 0);
+        if (t.startsWith(q)) return 95 + (x.group === 'Items' ? 8 : 0);
+        if (t.includes(q)) return 75 + (x.group === 'Items' ? 8 : 0);
+        if (s.includes(q)) return 40;
+        if (k.includes(q)) return 20;
+        return 0;
+      };
+      matched = all
+        .map((x) => ({ x, sc: score(x) }))
+        .filter((r) => r.sc > 0)
+        .sort((a, b) => b.sc - a.sc)
+        .slice(0, 24)
+        .map((r) => r.x);
+    }
+
+    this.cmdItems = matched;
+    if (this.cmdIdx >= matched.length) this.cmdIdx = 0;
+
+    const list = document.getElementById('cmd-list');
+    if (!matched.length) {
+      list.innerHTML = '<div class="cmd-empty">No matching sections, items, or actions.</div>';
+      return;
+    }
+
+    let html = '', lastGroup = '';
+    matched.forEach((item, idx) => {
+      if (item.group !== lastGroup) {
+        lastGroup = item.group;
+        html += `<div class="cmd-group">${esc(item.group)}</div>`;
+      }
+      html += `<button class="cmd-opt${idx === this.cmdIdx ? ' active' : ''}" type="button" data-cidx="${idx}" onclick="App.runPalette(${idx})">
+        <span class="cmd-main"><span class="cmd-title">${esc(item.title)}</span></span>
+        <span class="cmd-sub">${esc(item.sub)}</span>
+      </button>`;
+    });
+    list.innerHTML = html;
+  },
+
+  runPalette(idx) {
+    const item = this.cmdItems[idx];
+    this.closeModal('cmd-modal');
+    if (item && item.run) item.run();
+  },
+
+  /* ── BibTeX Modal ── */
+  openBibtex() {
+    document.getElementById('bib-area').value = '';
+    document.getElementById('bib-preview').className = 'bib-preview';
+    document.getElementById('bib-add-btn').disabled = true;
+    this.parsedBib = null;
+    document.getElementById('bib-modal').classList.add('show');
+    setTimeout(() => document.getElementById('bib-area').focus(), 20);
+  },
+  previewBibtex(val) {
+    const p = parseBibtex(val);
+    this.parsedBib = p;
+    const box = document.getElementById('bib-preview');
+    const btn = document.getElementById('bib-add-btn');
+    if (!p) {
+      box.className = 'bib-preview';
+      btn.disabled = true;
+      return;
+    }
+    box.className = 'bib-preview show';
+    box.innerHTML = `<strong>${esc(p.title || '(No title)')}</strong><br>${esc(p.authors)}<br><span>${esc([p.venue, p.year, p.doi ? 'DOI: ' + p.doi : ''].filter(Boolean).join(' · '))}</span>`;
+    btn.disabled = false;
+  },
+  importBibtex() {
+    if (!this.parsedBib) return;
+    this.pushUndo(true);
+    if (!Array.isArray(this.data.research)) this.data.research = [];
+    this.data.research.unshift(this.parsedBib);
+    this.remapOpen('research', (idx) => idx + 1);
+    this.open.add('research.0');
+    this.closeModal('bib-modal');
+    this.changed();
+    this.show('research', { scrollKey: 'research.0', focusFirst: true });
+    this.renderSidebar();
+    toast('Publication added from BibTeX', 'ok', { label: 'Undo', fn: () => this.undo() });
+  },
+
+  /* ── Publish & GitHub Actions Build Status ── */
   openPublish() {
     const changes = diffPaths(this.base, this.data);
     const warnings = this.validate();
     const fmt = (v) => v === undefined ? '∅' : (typeof v === 'string' ? v : JSON.stringify(v));
     const cut = (s) => (s.length > 160 ? s.slice(0, 160) + '…' : s);
+
+    document.getElementById('publish-title').textContent = this.readOnly ? 'Review changes' : 'Review and publish';
     document.getElementById('publish-body').innerHTML = (changes.length
-      ? `<p style="color:var(--dim);font-size:.82rem;margin-bottom:.5rem">${changes.length} change${changes.length > 1 ? 's' : ''}:</p><div class="diff">${changes.slice(0, 80).map((c) =>
-          `<div><span class="k">${esc(c.path)}</span>\n<span class="del">− ${esc(cut(fmt(c.from)))}</span>\n<span class="add">+ ${esc(cut(fmt(c.to)))}</span></div>`).join('')}${changes.length > 80 ? `<div>…and ${changes.length - 80} more</div>` : ''}</div>`
-      : '<p style="color:var(--dim)">Nothing to publish.</p>')
-      + (warnings.length ? `<div class="banner warn" style="margin-top:.8rem">${warnings.length} check${warnings.length > 1 ? 's' : ''} still flagged on the Dashboard. You can publish anyway.</div>` : '')
-      + (this.readOnly ? '<div class="banner info" style="margin-top:.8rem">Read-only mode: download the JSON instead, or sign in to commit.</div>' : '');
+      ? `<p style="color:var(--dim);font-size:13px;margin-bottom:8px">${changes.length} field${changes.length > 1 ? 's' : ''} changed since the last commit:</p>
+         <div class="diff">${changes.slice(0, 80).map((c) => `
+           <div class="diff-item">
+             <div class="diff-head">
+               <span class="k">${esc(c.path)}</span>
+               <button class="btn btn-ghost btn-xs" type="button" onclick="App.revertPath('${esc(revertArg(c))}')">Revert</button>
+             </div>
+             <div class="del">− ${esc(cut(fmt(c.from)))}</div>
+             <div class="add">+ ${esc(cut(fmt(c.to)))}</div>
+           </div>`).join('')}${changes.length > 80 ? `<div class="diff-item">…and ${changes.length - 80} more</div>` : ''}</div>`
+      : '<p style="color:var(--dim);font-size:14px">Everything matches the live repository.</p>')
+      + (warnings.length ? `<div class="banner warn" style="margin-top:12px;margin-bottom:0">${warnings.length} sanity check${warnings.length > 1 ? 's' : ''} flagged on the Dashboard. You can still publish.</div>` : '')
+      + (this.readOnly ? '<div class="banner info" style="margin-top:12px;margin-bottom:0">Read-only session: download the updated JSON or sign in with GitHub to commit directly.</div>' : '');
+
+    document.getElementById('commit-msg-wrap').style.display = this.readOnly ? 'none' : 'block';
+    document.getElementById('commit-btn').style.display = this.readOnly ? 'none' : 'inline-flex';
+    document.getElementById('publish-dl-btn').style.display = this.readOnly && changes.length ? 'inline-flex' : 'none';
     document.getElementById('commit-msg').value = changes.length
       ? `Update ${[...new Set(changes.map((c) => c.path.split('.')[0]))].slice(0, 4).join(', ')} via editor` : '';
     document.getElementById('commit-btn').disabled = !changes.length || this.readOnly;
     document.getElementById('publish-modal').classList.add('show');
   },
+
   async commit() {
     const btn = document.getElementById('commit-btn');
     const msg = document.getElementById('commit-msg').value.trim() || 'Update portfolio data via editor';
@@ -872,19 +2689,63 @@ const App = {
       this.base = clone(this.data);
       try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
       this.closeModal('publish-modal');
-      this.updateStatus(); this.rerender();
-      toast('Committed. The live site updates in about 1–2 minutes.', 'ok');
+      this.updateStatus();
+      this.rerender();
+      toast('Committed to GitHub. Rebuilding site & CV…', 'ok');
+      this.pollBuild(true);
     } catch (e) {
-      if (e.status === 409 || e.status === 422) toast('The file changed on GitHub since you loaded it. Download your JSON as a backup, then reload.', 'err');
+      if (e.status === 409 || e.status === 422) toast('File changed on GitHub since load. Download JSON as backup, then reload.', 'err');
       else toast('Commit failed: ' + e.message, 'err');
-    } finally { btn.disabled = false; btn.textContent = 'Commit to GitHub'; }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Commit to GitHub';
+    }
   },
+
+  async pollBuild(watch = false) {
+    if (this.readOnly || !GH.token) return;
+    clearTimeout(this.buildTimer);
+    const pill = document.getElementById('build-pill');
+    const txt = document.getElementById('build-pill-txt');
+    let tries = 0;
+
+    const check = async () => {
+      try {
+        const res = await GH.getLatestRun();
+        const run = res && res.workflow_runs && res.workflow_runs[0];
+        if (!run) return;
+        pill.href = run.html_url;
+        pill.classList.add('show');
+        pill.classList.remove('running', 'success', 'failure');
+        if (run.status !== 'completed') {
+          pill.classList.add('running');
+          txt.textContent = run.status === 'queued' ? 'Queued…' : 'Building…';
+          if (watch && tries < 24) { tries++; this.buildTimer = setTimeout(check, 8000); }
+        } else if (run.conclusion === 'success') {
+          pill.classList.add('success');
+          txt.textContent = 'Build live';
+          if (watch && tries > 0) toast('Site & CV build finished and is live.', 'ok');
+        } else {
+          pill.classList.add('failure');
+          txt.textContent = 'Build ' + (run.conclusion || 'failed');
+        }
+      } catch (e) {}
+    };
+    if (watch) this.buildTimer = setTimeout(check, 4000);
+    else check();
+  },
+
   async uploadCV(file) {
     if (!file) return;
-    if (file.type !== 'application/pdf') return toast('Please choose a PDF.', 'err');
+    if (file.type !== 'application/pdf') return toast('Please choose a PDF file.', 'err');
     if (file.size > 5 * 1024 * 1024) return toast('PDF is larger than 5 MB.', 'err');
     if (!confirm(`Replace ${CONFIG.cvPaths.join(' and ')} with "${file.name}"?`)) return;
-    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+    const b64 = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result).split(',')[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
     try {
       for (const p of CONFIG.cvPaths) {
         let sha;
@@ -895,19 +2756,55 @@ const App = {
     } catch (e) { toast('Upload failed: ' + e.message, 'err'); }
   },
 
-  /* misc */
-  showJSON() { document.getElementById('json-area').value = JSON.stringify(this.data, null, 2); document.getElementById('json-modal').classList.add('show'); },
-  copyJSON() { navigator.clipboard.writeText(JSON.stringify(this.data, null, 2)).then(() => toast('Copied', 'ok')); },
+  /* ── JSON modal & menus ── */
+  showJSON() {
+    document.getElementById('json-area').value = JSON.stringify(this.data, null, 2);
+    document.getElementById('json-err').textContent = '';
+    document.getElementById('json-modal').classList.add('show');
+  },
+  copyJSON() {
+    navigator.clipboard.writeText(document.getElementById('json-area').value).then(() => toast('JSON copied', 'ok'));
+  },
+  applyJSON() {
+    const raw = document.getElementById('json-area').value;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Root must be a JSON object.');
+      this.pushUndo(true);
+      this.data = parsed;
+      this.closeModal('json-modal');
+      this.changed();
+      this.rerender();
+      toast('Applied JSON to workspace', 'ok', { label: 'Undo', fn: () => this.undo() });
+    } catch (e) {
+      document.getElementById('json-err').textContent = 'Invalid JSON: ' + e.message;
+    }
+  },
   download() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(this.data, null, 2) + '\n'], { type: 'application/json' }));
-    a.download = 'portfolio-data.json'; a.click(); URL.revokeObjectURL(a.href);
+    a.download = 'portfolio-data.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('Downloaded portfolio-data.json', 'ok');
+  },
+  toggleMore(e) {
+    e.stopPropagation();
+    const m = document.getElementById('more-menu');
+    const open = m.classList.toggle('open');
+    document.getElementById('more-btn').setAttribute('aria-expanded', String(open));
+  },
+  closeMore() {
+    document.getElementById('more-menu').classList.remove('open');
+    document.getElementById('more-btn').setAttribute('aria-expanded', 'false');
   },
   closeModal(id) { document.getElementById(id).classList.remove('show'); },
 };
 
+/* ───────── Helpers ───────── */
+const revertArg = (c) => (c.added ? 'del:' + c.path : (c.revertTarget || c.path));
+
 function findSpecFor(panel, key) {
-  // key like "research.3" or "cyberArena.platforms.1": find the objects spec whose path matches
   const parentPath = key.replace(/\.\d+$/, '');
   if (panel.type === 'objects' && panel.path === parentPath) return panel;
   const search = (fields, base) => {
@@ -925,66 +2822,214 @@ function findSpecFor(panel, key) {
   return search(panel.fields, panel.path);
 }
 
-function diffPaths(a, b, path = '', out = []) {
-  if (JSON.stringify(a) === JSON.stringify(b)) return out;
-  const isObj = (x) => x && typeof x === 'object';
-  if (isObj(a) && isObj(b) && Array.isArray(a) === Array.isArray(b)) {
-    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-    keys.forEach((k) => diffPaths(a[k], b[k], path ? `${path}.${k}` : k, out));
-  } else out.push({ path: path || '(root)', from: a, to: b });
-  return out;
-}
-
-function toast(msg, kind = '') {
+function toast(msg, kind = '', action = null) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.className = `toast show ${kind}`;
-  clearTimeout(t._h); t._h = setTimeout(() => (t.className = 'toast'), kind === 'err' ? 6000 : 3000);
+  t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button class="toast-act" type="button" id="toast-act-btn">${esc(action.label)}</button>` : ''}`;
+  if (action) {
+    const b = document.getElementById('toast-act-btn');
+    if (b) b.onclick = () => { t.className = 'toast'; action.fn(); };
+  }
+  t.className = `toast show ${kind}`;
+  clearTimeout(t._h);
+  t._h = setTimeout(() => { t.className = 'toast'; }, action ? 5500 : (kind === 'err' ? 6000 : 3000));
 }
 
-/* ───────── wiring ───────── */
-// single-line list items grow to fit long text but never take a line break
-document.getElementById('content').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.single) e.preventDefault(); });
-document.getElementById('content').addEventListener('input', (e) => { App.onInput(e); if (e.target.tagName === 'TEXTAREA') fitTextareas(e.target.parentElement); });
-document.getElementById('content').addEventListener('change', (e) => { if (e.target.dataset && (e.target.dataset.bool || e.target.tagName === 'SELECT')) App.onInput(e); });
-document.getElementById('sidebar').addEventListener('click', (e) => {
-  const a = e.target.closest('a[data-id]'); if (!a) return;
-  e.preventDefault(); App.show(a.dataset.id); window.scrollTo(0, 0);
+/* ───────── Global Event Wiring ───────── */
+const contentEl = document.getElementById('content');
+contentEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.single) { e.preventDefault(); return; }
+  if (e.target.dataset && e.target.dataset.chipsPath) {
+    const path = e.target.dataset.chipsPath;
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      App.addChip(path, e.target.value);
+    } else if (e.key === 'Backspace' && !e.target.value) {
+      const arr = getPath(App.data, path);
+      if (Array.isArray(arr) && arr.length) App.removeChip(path, arr.length - 1);
+    }
+  }
 });
-document.getElementById('menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+contentEl.addEventListener('blur', (e) => {
+  if (e.target.dataset && e.target.dataset.chipsPath && e.target.value.trim()) {
+    App.addChip(e.target.dataset.chipsPath, e.target.value);
+  }
+}, true);
+contentEl.addEventListener('input', (e) => {
+  App.onInput(e);
+  if (e.target.tagName === 'TEXTAREA') fitTextareas(e.target.parentElement);
+});
+contentEl.addEventListener('change', (e) => {
+  if (e.target.dataset && (e.target.dataset.bool || e.target.tagName === 'SELECT')) App.onInput(e);
+});
+
+document.getElementById('sidebar').addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-id]');
+  if (!a) return;
+  e.preventDefault();
+  App.show(a.dataset.id);
+  window.scrollTo(0, 0);
+});
+document.getElementById('sidebar-btn').addEventListener('click', () => App.toggleSidebar());
+
 document.getElementById('preview-seg').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('#preview-seg button').forEach((x) => x.classList.toggle('on', x === b));
   App.reloadPreview();
 });
+document.getElementById('viewport-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  App.setPreviewViewport(b.dataset.vp);
+});
+
+/* Resizable split preview drag */
+(() => {
+  const resizer = document.getElementById('resizer');
+  let dragging = false;
+  resizer.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    resizer.classList.add('active');
+    document.body.classList.add('resizing-split');
+    resizer.setPointerCapture(e.pointerId);
+  });
+  resizer.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const minW = 360;
+    const maxW = Math.min(960, Math.round(window.innerWidth * 0.65));
+    const nextW = Math.max(minW, Math.min(maxW, Math.round(window.innerWidth - e.clientX)));
+    document.documentElement.style.setProperty('--preview-w', nextW + 'px');
+    App.fitDesktopPreview();
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    resizer.classList.remove('active');
+    document.body.classList.remove('resizing-split');
+    const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--preview-w'), 10);
+    if (cur) try { localStorage.setItem(PREVIEW_W_KEY, String(cur)); } catch (e) {}
+  };
+  resizer.addEventListener('pointerup', end);
+  resizer.addEventListener('pointercancel', end);
+  window.addEventListener('resize', () => App.fitDesktopPreview());
+})();
+
+/* Command palette & BibTeX inputs */
+document.getElementById('cmd-input').addEventListener('input', (e) => {
+  App.cmdIdx = 0;
+  App.renderPalette(e.target.value);
+});
+document.getElementById('cmd-input').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (App.cmdItems.length) { App.cmdIdx = (App.cmdIdx + 1) % App.cmdItems.length; App.renderPalette(e.target.value); }
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (App.cmdItems.length) { App.cmdIdx = (App.cmdIdx - 1 + App.cmdItems.length) % App.cmdItems.length; App.renderPalette(e.target.value); }
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    App.runPalette(App.cmdIdx);
+  }
+});
+document.getElementById('bib-area').addEventListener('input', (e) => App.previewBibtex(e.target.value));
+
+/* Global shortcuts */
+document.addEventListener('keydown', (e) => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (document.getElementById('app').style.display !== 'none') App.openPalette();
+    return;
+  }
+  if (mod && e.key.toLowerCase() === 's') {
+    if (document.getElementById('app').style.display !== 'none') {
+      e.preventDefault();
+      if (diffPaths(App.base, App.data).length) App.openPublish();
+      else toast('Everything is up to date', 'ok');
+    }
+    return;
+  }
+  if (mod && e.key === '\\') {
+    if (document.getElementById('app').style.display !== 'none') {
+      e.preventDefault();
+      App.togglePreview();
+    }
+    return;
+  }
+  if (mod && e.key.toLowerCase() === 'z' && !e.altKey) {
+    const tag = document.activeElement && document.activeElement.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+    if (!typing || App.lastStructural) {
+      e.preventDefault();
+      if (e.shiftKey) App.redo(); else App.undo();
+    }
+    return;
+  }
+  if (mod && e.key.toLowerCase() === 'y') {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+      e.preventDefault();
+      App.redo();
+    }
+    return;
+  }
+  if (e.key === 'Escape') {
+    App.closeMore();
+    const openModal = document.querySelector('.modal-bg.show');
+    if (openModal) { openModal.classList.remove('show'); return; }
+    if (window.innerWidth <= 960 && document.getElementById('sidebar').classList.contains('open')) {
+      document.getElementById('sidebar').classList.remove('open');
+    }
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.menu-wrap')) App.closeMore();
+});
 document.querySelectorAll('.modal-bg').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('show'); }));
 window.addEventListener('beforeunload', (e) => { if (diffPaths(App.base, App.data).length) { e.preventDefault(); e.returnValue = ''; } });
 
-async function signIn(token) {
+/* ───────── Auth ───────── */
+async function signIn(token, preserveLocal = false) {
   GH.token = token;
   const user = await GH.api('/user');
   const repo = await GH.api(`/repos/${CONFIG.repo}`);
   if (!repo.permissions || !repo.permissions.push) throw new Error(`@${user.login} cannot push to ${CONFIG.repo}.`);
   try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
   App.user = user;
-  document.getElementById('who').innerHTML = `<img src="${esc(user.avatar_url)}" alt=""><span>${esc(user.login)}</span>
-    <button class="btn btn-ghost btn-sm" type="button" onclick="signOut()">Sign out</button>`;
-  await App.start(false);
+  if (preserveLocal) {
+    App.readOnly = false;
+    App.renderWho();
+    await App.load(true);
+    App.rerender();
+    App.pollBuild(false);
+    toast(`Signed in as @${user.login}`, 'ok');
+  } else {
+    await App.start(false);
+  }
+}
+async function signInFromApp() {
+  try { await signIn(await GH.login(), true); }
+  catch (e) { toast(e.message, 'err'); GH.token = null; }
 }
 function signOut() {
   try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
-  location.hash = ''; location.reload();
+  location.hash = '';
+  location.reload();
 }
+
 document.getElementById('gh-login').addEventListener('click', async () => {
   const err = document.getElementById('signin-err'); err.textContent = '';
-  try { await signIn(await GH.login()); } catch (e) { err.textContent = e.message; GH.token = null; }
+  try { await signIn(await GH.login(), false); } catch (e) { err.textContent = e.message; GH.token = null; }
 });
 document.getElementById('offline-btn').addEventListener('click', () => App.start(true));
+
+App.updateThemeIcons();
 
 (async () => {
   let saved = null;
   try { saved = sessionStorage.getItem(TOKEN_KEY); } catch (e) {}
   if (saved) {
-    try { await signIn(saved); } catch (e) { try { sessionStorage.removeItem(TOKEN_KEY); } catch (x) {} }
+    try { await signIn(saved, false); }
+    catch (e) { try { sessionStorage.removeItem(TOKEN_KEY); } catch (x) {} }
   }
 })();
 </script>
