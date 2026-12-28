@@ -15,7 +15,7 @@
 \usepackage[hidelinks,pdfusetitle]{hyperref}
 \usepackage{xurl}
 \urlstyle{same}
-\hypersetup{pdftitle={Durjoy Majumdar -- Curriculum Vitae}, pdfauthor={Durjoy Majumdar}, pdfsubject={Academic CV}, pdfkeywords={Cross-chain \& blockchain security, Agentic AI for security, Adversarial uses of LLMs, Reliability of LLMs in security analysis, Network \& protocol security, Trust assumptions in distributed systems, blockchain security, cross-chain bridges, smart contracts, LLM security, agentic AI, cybersecurity}}
+\hypersetup{pdftitle={Durjoy Majumdar -- Curriculum Vitae}, pdfauthor={Durjoy Majumdar}, pdfsubject={Academic CV}, pdfkeywords={AI for security, Security of language models and agents, Adversarial uses of AI, Network and protocol security, Trust in distributed systems, blockchain security, cross-chain bridges, smart contracts, LLM security, agentic AI, cybersecurity}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
 \definecolor{accent}{HTML}{1F3A5F}
 \definecolor{muted}{HTML}{555555}
@@ -40,20 +40,30 @@
 \vspace{-0.5em}
 
 \section{Research Interests}
-My research asks how systems fail when their trust assumptions meet an adversary who does not share them. I am currently building agentic AI systems that detect and explain attacks on cross-chain bridges. I am also exploring: how attackers use LLMs, and how far LLM judgments about code and smart contracts can be trusted.
+I study when language models can be trusted to assess software security, how to secure AI systems and how advances in AI change what an attacker can do. I’m especially interested in how to tell when a system has outgrown the assumptions behind its security guarantees. My M.Tech research explores whether AI agents can detect and explain failures in cross-chain bridges.
 
 \section{Education}
-\entry{Indian Institute of Technology Patna}{2025 -- 2027 (expected)}{M.Tech, Computer Science \& Engineering \hfill CPI 8.73/10 (current)}
+\entry{Indian Institute of Technology Patna}{2025 – June 2027 (expected)}{M.Tech, Computer Science \& Engineering \hfill CPI 9.20/10 (current)}
 \begin{itemize}
-  \item Supervisor: Dr. Somnath Tripathy. Thesis area: agentic AI for cross-chain security.
+  \item \textbf{Supervisor:} Dr. Somanath Tripathy
+  \item \textbf{Thesis:} Agentic AI for Cross-Chain Attack Detection
+  \item \textbf{Scholarship:} ICCR Scholar, Government of India
 \end{itemize}
 \vspace{0.3em}
-\entry{KL University (KLEF), Vaddeswaram}{2021 -- 2025}{B.Tech (Honours), Computer Science \& Engineering \hfill CGPA 9.19/10}
+\entry{KL University (KLEF), Vaddeswaram}{2021–25}{B.Tech (Honours), Computer Science \& Engineering \hfill CGPA 9.19/10}
 \begin{itemize}
-  \item Specialisation in Cybersecurity and Blockchain Technology.
+  \item \textbf{Specialisation:} Cybersecurity and Blockchain Technology
+  \item \textbf{Thesis:} Effect of LLM in Cybersecurity
+  \item \textbf{Supervisor:} Dr. Suryakanth V. Gangashetty
+  \item \textbf{Scholarship:} Study in India (SII) Scholar, Government of India
 \end{itemize}
 
 \section{Publications}
+\textit{Manuscripts under review}
+\begin{itemize}
+  \item \textbf{D.~Majumdar}, A. Jain, S. Tripathy. ``Broken Logic or Stolen Keys? A Systematization of Cross-Chain Bridge Attacks and Defenses.'' \emph{Submitted to IEEE Access}, Dec 2026.
+\end{itemize}
+\vspace{0.2em}
 \textit{Preprints}
 \begin{itemize}
   \item \textbf{D.~Majumdar}. ``Beyond F1: A Study of LLM Reliability in Smart Contract Vulnerability Detection.'' \emph{Preprint, Research Square}, Aug 2026. \doi{10.21203/rs.3.rs-10783572/v1}
@@ -70,9 +80,9 @@ My research asks how systems fail when their trust assumptions meet an adversary
 \section{Research Experience}
 \entry{Junior Researcher, Cybersecurity Lab, IIT Patna}{Nov 2025 -- Present}{}
 \begin{itemize}
-  \item Research on blockchain and cross-chain bridge security, supervised by Dr. Somnath Tripathy.
-  \item Built Crucible, a testbed that reproduces historical cross-chain bridge exploits on forked EVM chains, and a private multi-node Ethereum network for smart contract security experiments (see Research Software).
-  \item Ongoing: agentic AI for cross-chain attack detection (M.Tech thesis); with a lab summer intern, making hashed time-lock contracts (HTLCs) resistant to miner bribery.
+  \item My M.Tech research with Dr. Somanath Tripathy asks whether AI agents can detect and explain failures in cross-chain bridges.
+  \item I built a private Ethereum network for smart contract experiments in the lab.
+  \item I’m also working with a summer intern on how to make hashed time-lock contracts resistant to miner bribery.
 \end{itemize}
 \vspace{0.3em}
 \entry{Cybersecurity Researcher (part-time), CRAC Learning}{Apr 2025 -- Nov 2026}{}
@@ -92,9 +102,9 @@ My research asks how systems fail when their trust assumptions meet an adversary
 
 \section{Research Software}
 \begin{itemize}
-  \item \textbf{Crucible} -- Modular, CLI-first testbed for EVM cross-chain bridge security research: forks chains at historical blocks, replays exploits deterministically, records run artifacts with integrity hashes, and offers a plugin SDK for attack, bridge and LLM-agent plugins. Benchmarks for six incidents, including Wormhole, Nomad and Poly Network. Python, Foundry, Solidity, Docker. \href{https://asokakrsna.github.io/crucible\_docs/}{\nolinkurl{asokakrsna.github.io/crucible\_docs}}
+  \item \textbf{CryptoSIM} -- Visual simulator for teaching cryptography through interactive lessons. Beta testing. Rust, Tauri. \href{https://cryptosim-a2e.pages.dev/}{\nolinkurl{cryptosim-a2e.pages.dev}}
+  \item \textbf{Crucible} -- Testbed for studying how AI agents explain cross-chain bridge failures. Under development.
   \item \textbf{Private Ethereum Research Testbed} -- Multi-node proof-of-work Ethereum network on lab machines at IIT Patna, with a faucet and role-based dashboard. Geth, Docker, Flask, Nginx.
-  \item \textbf{CryptoSIM} -- Desktop application for teaching cryptography and blockchain through simulation; 310 primitives and an instructor Professor Mode. Rust, Tauri. \href{https://cryptosim-a2e.pages.dev/}{\nolinkurl{cryptosim-a2e.pages.dev}}
 \end{itemize}
 
 \section{Projects}

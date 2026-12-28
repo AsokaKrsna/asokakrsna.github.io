@@ -127,9 +127,9 @@ html.ms-arriving::after {
 html.ms-calm body { transition: filter .9s cubic-bezier(.16, 1, .3, 1), opacity .9s ease; filter: grayscale(1) brightness(1.5) contrast(.7) blur(5px); opacity: .55; }
 html.ms-calm canvas { transition: opacity .5s ease; opacity: 0 !important; }
 
-/* 6. paper: a clean sheet, the name is set like type */
+/* 6. paper: matches warm-paper Academic Mode (#fbf9f3 + #e74714) */
 .ms-paper {
-  --p-bg: #fbfaf7; --p-ink: #1d1f23; --p-accent: #1f4e79; --p-muted: #5d636e;
+  --p-bg: #fbf9f3; --p-ink: #1b1917; --p-accent: #e74714; --p-muted: #59534c;
   position: fixed; inset: 0; z-index: 100000; pointer-events: none; background: var(--p-bg);
   clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
 }

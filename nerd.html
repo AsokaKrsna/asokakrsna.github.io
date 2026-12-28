@@ -10,6 +10,11 @@
         const skipLoaderAnimation = isPreviewMode || sessionStorage.getItem('loader-played') === '1';
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!--
+      COVERT CHANNEL // STAGE 01 (view-source)
+      payload.b64: ZmxhZ3t2MTN3X3MwdXJjM18xc19qdXN0X3RoM19zdDRydH0=
+      Open the terminal (>_) and run: base64 -d ZmxhZ3t2MTN3X3MwdXJjM18xc19qdXN0X3RoM19zdDRydH0=
+    -->
     <title>Portfolio | Loading...</title>
     <meta name="description" id="nerd-meta-description" content="Loading portfolio content from the shared JSON source.">
     <meta property="og:title" id="nerd-og-title" content="Portfolio | Loading...">
@@ -43,12 +48,13 @@
         ]
     }
     </script>
+	<link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
 	<link rel="shortcut icon" href="./images/AsokaKrsna.ico" type="image/x-icon">
-    <link rel="stylesheet" href="css/styles.css?v=5f8b6d1c8b">
-    <link rel="stylesheet" href="css/responsive.css?v=c0ec623911">
-    <link rel="stylesheet" href="css/mobile-fixes.css?v=e6a2ab3c59">
-    <link rel="stylesheet" href="css/nerd-sections.css?v=408880b81b">
-    <link rel="stylesheet" href="css/mode-switch.css?v=54dbb87220">
+    <link rel="stylesheet" href="css/styles.css?v=791e741ce9">
+    <link rel="stylesheet" href="css/responsive.css?v=691baa3170">
+    <link rel="stylesheet" href="css/mobile-fixes.css?v=3955d0f507">
+    <link rel="stylesheet" href="css/nerd-sections.css?v=4be7279a13">
+    <link rel="stylesheet" href="css/mode-switch.css?v=a203360fb4">
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
     <link rel="canonical" href="https://asokakrsna.github.io/nerd.html">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -240,6 +246,11 @@
         <!-- glass panel -->
         <div class="loader-panel">
             <div class="loader-center">
+                <svg class="loader-sigil" viewBox="0 0 100 100" width="44" height="44" aria-hidden="true">
+                    <path class="sigil-stroke" d="M74 10 C55 28 36 48 22 65 C35 55 49 43 60 32 C58 37 56 42 55 47 L63 43 C66 32 70 20 74 10 Z"/>
+                    <path class="sigil-stroke" d="M8 86 C30 67 60 48 92 35 C63 43 32 61 8 86 Z"/>
+                    <path class="sigil-stroke" d="M53 56 C52 70 59 79 73 77 C64 73 60 64 61 52 Z"/>
+                </svg>
                 <h1 class="loader-title" id="nerd-loader-title">LOADING</h1>
                 <div class="loader-subtitle" id="nerd-loader-subtitle">Fetching portfolio...</div>
                 <div class="progress-percentage" id="progressPercentage">0%</div>
@@ -301,6 +312,9 @@
             <div class="status-bar-item">UTF-8</div>
         </div>
     </div>
+
+    <!-- Top-right floating controls backdrop clearance -->
+    <div class="top-controls-scrim" aria-hidden="true"></div>
 
     <!-- Resume Button -->
     <a href="#" class="resume-button" target="_blank" rel="noopener noreferrer">Resume</a>
@@ -505,6 +519,56 @@
             
             <footer>
                 <div class="container">
+                    <!-- Architectural SVG + GSAP Cross-Chain Packet Bridge -->
+                    <div class="footer-bridge" id="footerBridge" role="button" tabindex="0" aria-label="Interactive cross-chain packet bridge animation">
+                        <svg class="footer-bridge-svg" viewBox="0 0 640 78" fill="none" aria-hidden="true">
+                            <!-- Ambient stars / hex nodes -->
+                            <circle cx="148" cy="14" r="1" fill="rgba(100,255,218,0.45)"/>
+                            <circle cx="290" cy="11" r="1.2" fill="rgba(100,255,218,0.35)"/>
+                            <circle cx="445" cy="15" r="1" fill="rgba(100,255,218,0.4)"/>
+                            <circle cx="526" cy="18" r="7" stroke="rgba(100,255,218,0.28)" stroke-width="1"/>
+                            <circle cx="526" cy="18" r="2.2" fill="rgba(100,255,218,0.55)"/>
+
+                            <!-- Left & right chain piers -->
+                            <rect class="bridge-draw" x="20" y="38" width="44" height="22" rx="3" stroke="rgba(100,255,218,0.45)" stroke-width="1.2"/>
+                            <text x="42" y="53" text-anchor="middle" class="bridge-label">L1</text>
+                            <rect class="bridge-draw" x="576" y="38" width="44" height="22" rx="3" stroke="rgba(100,255,218,0.45)" stroke-width="1.2"/>
+                            <text x="598" y="53" text-anchor="middle" class="bridge-label">L2</text>
+
+                            <!-- Three arched bridge spans -->
+                            <path class="bridge-draw bridge-arch" d="M 64 56 Q 150 18 236 56" stroke="rgba(100,255,218,0.4)" stroke-width="1.2"/>
+                            <path class="bridge-draw bridge-arch" d="M 236 56 Q 320 13 404 56" stroke="rgba(100,255,218,0.55)" stroke-width="1.35"/>
+                            <path class="bridge-draw bridge-arch" d="M 404 56 Q 490 18 576 56" stroke="rgba(100,255,218,0.4)" stroke-width="1.2"/>
+
+                            <!-- Vertical suspenders & pier pillars -->
+                            <g class="bridge-draw" stroke="rgba(136,146,176,0.28)" stroke-width="1">
+                                <line x1="150" y1="37" x2="150" y2="56"/>
+                                <line x1="236" y1="42" x2="236" y2="66"/>
+                                <line x1="320" y1="34" x2="320" y2="56"/>
+                                <line x1="404" y1="42" x2="404" y2="66"/>
+                                <line x1="490" y1="37" x2="490" y2="56"/>
+                            </g>
+
+                            <!-- Validator pier beacons -->
+                            <circle class="bridge-beacon" cx="236" cy="40" r="2.6" fill="#64ffda"/>
+                            <circle class="bridge-beacon" cx="404" cy="40" r="2.6" fill="#64ffda"/>
+
+                            <!-- Main packet deck & return ACK wire -->
+                            <line class="bridge-draw bridge-deck" x1="64" y1="56" x2="576" y2="56" stroke="rgba(100,255,218,0.55)" stroke-width="1.4"/>
+                            <line class="bridge-water" x1="64" y1="65" x2="576" y2="65" stroke="rgba(136,146,176,0.22)" stroke-width="1" stroke-dasharray="4 6"/>
+
+                            <!-- Cruising GSAP data packets -->
+                            <g class="bridge-pkt" id="bridgePktA">
+                                <rect x="64" y="51.5" width="14" height="4.5" rx="2" fill="#64ffda"/>
+                                <circle cx="78" cy="53.7" r="2.5" fill="#e6fffa" opacity="0.9"/>
+                            </g>
+                            <g class="bridge-pkt" id="bridgePktB">
+                                <rect x="64" y="51.5" width="10" height="4.5" rx="2" fill="#64ffda" opacity="0.72"/>
+                            </g>
+                            <circle class="bridge-ack" id="bridgeAck" cx="576" cy="65" r="2" fill="#c729ff" opacity="0.8"/>
+                        </svg>
+                        <div class="footer-bridge-caption" id="footerBridgeCaption">L1 ── packet relay ── L2</div>
+                    </div>
                     <div class="footer-content">
                         <!-- Content loaded dynamically from data/portfolio-data.json -->
                     </div>
@@ -513,9 +577,12 @@
         </main>
     </div>
 
-    <!-- Load portfolio data first, then main scripts -->
-    <script src="js/data-loader.js?v=a8910d3bb6"></script>
-    <script src="js/main.js?v=e793146ae9"></script>
+    <!-- Load portfolio data first, then main scripts + GSAP micro-interactions -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script src="js/data-loader.js?v=6800a0ec15"></script>
+    <script src="js/main.js?v=7c1f034f38"></script>
+    <script src="js/nerd-motion.js?v=786c88b195" defer></script>
     
     <nav class="mode-switch ms-terminal ms-floating" data-current="nerd" aria-label="Site mode">
         <a class="ms-opt" data-mode="academic" href="./">
@@ -526,6 +593,6 @@
             Nerd</a>
         <span class="ms-thumb" aria-hidden="true"></span>
     </nav>
-    <script src="js/mode-switch.js?v=7513044435"></script>
+    <script src="js/mode-switch.js?v=2fbec8cb93"></script>
 </body>
 </html> 

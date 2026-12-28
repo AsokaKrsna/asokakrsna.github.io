@@ -268,20 +268,19 @@ interactiveElements.forEach(element => {
     });
 });
 
-// Scroll to section when clicking on navigation links
-document.querySelectorAll('nav a, .hero a[href^="#"]').forEach(anchor => {
+// Scroll to section when clicking on sidebar navigation links
+document.querySelectorAll('.nav a[href^="#"], .hero a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {
-        e.preventDefault();
-        
         const targetId = this.getAttribute('href');
+        if (!targetId || !targetId.startsWith('#')) return;
         const targetElement = document.querySelector(targetId);
-        
-        if (targetElement) {
-            window.scrollTo({
-                top: targetElement.offsetTop - 100,
-                behavior: 'smooth'
-            });
-        }
+        if (!targetElement) return;
+        e.preventDefault();
+        const top = targetElement.getBoundingClientRect().top + window.scrollY - 96;
+        window.scrollTo({
+            top: Math.max(0, top),
+            behavior: 'smooth'
+        });
     });
 });
 
@@ -451,39 +450,32 @@ window.addEventListener('load', fadeInOnScroll);
 
 // Add active class to nav links based on scroll position
 function highlightNavOnScroll() {
-    const sections = document.querySelectorAll('section[id]');
+    const sections = document.querySelectorAll('main > section[id]');
     const navLinks = document.querySelectorAll('.nav a');
-    
-    let currentSection = '';
-    
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.offsetHeight;
-        const scrollY = window.scrollY;
-        
-        // Improved calculation for determining active section
-        // Consider a section active when we've scrolled more than halfway into it
-        if (scrollY >= sectionTop - 100 && scrollY < sectionTop + sectionHeight - 100) {
-            currentSection = section.getAttribute('id');
-        }
-    });
-    
+    if (!sections.length) return;
+
+    const nearBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40);
+    let currentSection = sections[0].getAttribute('id');
+
+    if (nearBottom) {
+        currentSection = sections[sections.length - 1].getAttribute('id');
+    } else {
+        sections.forEach(section => {
+            const rect = section.getBoundingClientRect();
+            if (rect.top <= 220) {
+                currentSection = section.getAttribute('id');
+            }
+        });
+    }
+
     navLinks.forEach(link => {
-        // Remove active class from all links
         link.classList.remove('active');
-        
-        // Remove active indicator class from all list items
         const parentLi = link.parentElement;
-        if (parentLi) {
-            parentLi.classList.remove('nav-active-item');
-        }
-        
-        // Add active classes if this is the current section
+        if (parentLi) parentLi.classList.remove('nav-active-item');
+
         if (link.getAttribute('href') === `#${currentSection}`) {
             link.classList.add('active');
-            if (parentLi) {
-                parentLi.classList.add('nav-active-item');
-            }
+            if (parentLi) parentLi.classList.add('nav-active-item');
         }
     });
 }
@@ -1070,45 +1062,27 @@ function initProjectsLoadMore() {
 // Research "See More" button functionality
 function initResearchLoadMore() {
     const researchItems = document.querySelectorAll('.research-item');
-    const loadMoreButton = document.getElementById('load-more-research');
-    
-    if (!loadMoreButton || researchItems.length === 0) return;
-    
-    let visibleCount = 3; // Initially show 3 items
-    
-    // Function to update visibility
+    const existingButton = document.getElementById('load-more-research');
+
+    if (!existingButton || researchItems.length === 0) return;
+
+    const loadMoreButton = existingButton.cloneNode(true);
+    existingButton.parentNode.replaceChild(loadMoreButton, existingButton);
+
+    let visibleCount = 3;
+
     const updateVisibility = () => {
         researchItems.forEach((item, index) => {
-            if (index < visibleCount) {
-                item.classList.remove('hidden');
-            } else {
-                item.classList.add('hidden');
-            }
+            item.classList.toggle('hidden', index >= visibleCount);
         });
-        
-        // Hide button if all items are visible
-        if (visibleCount >= researchItems.length) {
-            loadMoreButton.style.display = 'none';
-        } else {
-            loadMoreButton.style.display = 'inline-block';
-        }
+        loadMoreButton.style.display = visibleCount >= researchItems.length ? 'none' : 'inline-block';
     };
-    
-    // Set initial visibility
+
     updateVisibility();
-    
-    // Add click event listener to the button
+
     loadMoreButton.addEventListener('click', () => {
-        visibleCount += 3; // Show 3 more items
+        visibleCount = researchItems.length;
         updateVisibility();
-        
-        console.log(
-            '%c[Research] %cLoaded %c' + Math.min(visibleCount, researchItems.length) + '/' + researchItems.length + '%c papers',
-            'color: #4dfcff; font-weight: bold;',
-            'color: white;',
-            'color: #4dfcff; font-weight: bold;',
-            'color: white;'
-        );
     });
 }
 
@@ -1508,10 +1482,104 @@ function resetDesktopStyles() {
             '<span class="cmd-error">rm: operation not permitted. Also, why? 😭</span>',
         ];
 
+        const ctfStages = [
+            {
+                id: 1,
+                title: '01 // View Source',
+                flag: 'flag{v13w_s0urc3_1s_just_th3_st4rt}',
+                hint: 'Inspect the HTML source comments of nerd.html for a Base64 payload, then run: base64 -d <payload>'
+            },
+            {
+                id: 2,
+                title: '02 // Covert Log',
+                flag: 'flag{c0v3rt_ch4nn3l_m4st3r}',
+                hint: 'Run: cat /var/log/audit.log -> inspect /opt/enigma/.beacon -> decode using: rot13 <payload>'
+            },
+            {
+                id: 3,
+                title: '03 // Covert Ping',
+                flag: 'flag{p4ck3t_sn1ff3r}',
+                hint: 'Run `ping` to capture an anomalous ICMP hex payload, then run: hex -d <bytes>'
+            }
+        ];
+        const solvedCtf = new Set();
+        try {
+            const rawCtf = JSON.parse(localStorage.getItem('nerd-ctf-stages') || '[]');
+            if (Array.isArray(rawCtf)) rawCtf.forEach((n) => solvedCtf.add(Number(n)));
+        } catch (e) {}
+        const saveCtf = () => {
+            try { localStorage.setItem('nerd-ctf-stages', JSON.stringify(Array.from(solvedCtf))); } catch (e) {}
+        };
+        const rot13 = (str) => String(str || '').replace(/[a-zA-Z]/g, (c) => {
+            const base = c <= 'Z' ? 65 : 97;
+            return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
+        });
+
         const commands = {
             help: () => {
                 const { host } = getTerminalContext();
-                return `<span class="cmd-info">Available commands:</span>\n  help        — you're reading it\n  about       — who is this person?\n  whoami      — identity crisis\n  skills      — peek at the arsenal\n  goto [sec]  — teleport to section\n  ls          — list the map\n  cat flag    — capture the flag 🚩\n  ping        — ping ${escapeTerminal(host)}\n  uptime      — how long?\n  sudo        — nice try\n  hack        — initiate hack sequence\n  fortune     — random wisdom\n  coffee      — essential fuel\n  matrix      — take the pill\n  8ball       — ask the oracle\n  leet [text] — 1337 translator\n  neofetch    — system info\n  <span class="cmd-success">snake</span>       — <span class="cmd-success">🐍 packet snatcher</span>\n  <span class="cmd-success">crack</span>       — <span class="cmd-success">🔐 hash cracker</span>\n  <span class="cmd-success">type</span>        — <span class="cmd-success">⌨️ type attack</span>\n  <span class="cmd-success">ttt</span>         — <span class="cmd-success">❌ tic-tac-toe</span>\n  clear       — wipe the slate`;
+                return `<span class="cmd-info">Available commands:</span>\n  help        — you're reading it\n  <span class="cmd-success">challenge</span>   — <span class="cmd-success">3-stage covert-channel CTF</span>\n  hint [1-3]  — clue for a challenge stage\n  submit [f]  — verify a captured flag{...}\n  base64 -d   — decode base64 payload\n  rot13 [txt] — ROT13 cipher tool\n  hex -d      — decode hex bytes to ASCII\n  about       — who is this person?\n  whoami      — identity crisis\n  papers      — list publications\n  skills      — peek at the arsenal\n  goto [sec]  — teleport to section\n  ls          — list sections & logs\n  cat [file]  — inspect flag, README.md, logs\n  ping        — ping ${escapeTerminal(host)}\n  uptime      — how long?\n  sudo        — nice try\n  hack        — initiate hack sequence\n  fortune     — random wisdom\n  coffee      — essential fuel\n  matrix      — take the pill\n  8ball       — ask the oracle\n  leet [text] — 1337 translator\n  neofetch    — system info\n  <span class="cmd-success">snake</span>       — <span class="cmd-success">🐍 packet snatcher</span>\n  <span class="cmd-success">crack</span>       — <span class="cmd-success">🔐 hash cracker</span>\n  <span class="cmd-success">type</span>        — <span class="cmd-success">⌨️ type attack</span>\n  <span class="cmd-success">ttt</span>         — <span class="cmd-success">❌ tic-tac-toe</span>\n  clear       — wipe the slate`;
+            },
+            challenge: () => {
+                const lines = [`<span class="cmd-success">=== COVERT-CHANNEL CHALLENGE (${solvedCtf.size}/${ctfStages.length} CAPTURED) ===</span>`];
+                ctfStages.forEach((s) => {
+                    const done = solvedCtf.has(s.id);
+                    lines.push(`  [${done ? '<span class="cmd-success">✓</span>' : ' '}] ${s.title}${done ? `  <span class="cmd-success">${s.flag}</span>` : '  (locked)'}`);
+                });
+                lines.push('');
+                lines.push('  <span class="cmd-info">hint 1..3</span>     — get a clue for any stage');
+                lines.push('  <span class="cmd-info">submit flag{...}</span> — verify your flag');
+                return lines.join('\n');
+            },
+            hint: (args) => {
+                const n = parseInt(args, 10);
+                const st = ctfStages.find((s) => s.id === n);
+                if (!st) return '<span class="cmd-error">Usage: hint 1 | 2 | 3</span>';
+                return `<span class="cmd-info">[HINT ${st.id}]</span> ${escapeTerminal(st.hint)}`;
+            },
+            submit: (args) => {
+                if (!args) return '<span class="cmd-error">Usage: submit flag{...}</span>';
+                const match = ctfStages.find((s) => s.flag.toLowerCase() === args.trim().toLowerCase());
+                if (!match) return '<span class="cmd-error">Flag rejected. Keep digging.</span>';
+                solvedCtf.add(match.id);
+                saveCtf();
+                let res = `<span class="cmd-success">🚩 ACCEPTED! ${match.title} unlocked (${solvedCtf.size}/${ctfStages.length}).</span>`;
+                if (solvedCtf.size === ctfStages.length) {
+                    res += `\n\n<span class="cmd-success">   /\\   ROOT ACCESS VERIFIED — 3/3 COVERT FLAGS CAPTURED!\n  /  \\  AsokaKrsna respects a sharp eye.\n /_/\\_\\ Mention [COVERT-3/3] if you ping me.</span>`;
+                }
+                return res;
+            },
+            base64: (args) => {
+                const parts = String(args || '').trim().split(/\s+/);
+                const decode = parts[0] === '-d' || parts[0] === '--decode';
+                const payload = decode ? parts.slice(1).join(' ') : String(args || '').trim();
+                if (!payload) return '<span class="cmd-error">Usage: base64 -d &lt;payload&gt;</span>';
+                try {
+                    return `<span class="cmd-success">${escapeTerminal(decode ? atob(payload) : btoa(payload))}</span>`;
+                } catch (e) {
+                    return '<span class="cmd-error">base64: invalid input</span>';
+                }
+            },
+            rot13: (args) => {
+                if (!args) return '<span class="cmd-error">Usage: rot13 &lt;text&gt;</span>';
+                return `<span class="cmd-success">${escapeTerminal(rot13(args))}</span>`;
+            },
+            hex: (args) => {
+                const parts = String(args || '').trim().split(/\s+/);
+                const decode = parts[0] === '-d' || parts[0] === '--decode';
+                const rest = (decode ? parts.slice(1) : parts).join(' ').trim();
+                if (!rest) return '<span class="cmd-error">Usage: hex -d 66 6c 61 67 ...</span>';
+                if (decode) {
+                    const bytes = rest.split(/\s+/).map((h) => parseInt(h, 16));
+                    if (bytes.some((n) => Number.isNaN(n))) return '<span class="cmd-error">hex: invalid byte sequence</span>';
+                    return `<span class="cmd-success">${escapeTerminal(bytes.map((b) => String.fromCharCode(b)).join(''))}</span>`;
+                }
+                return `<span class="cmd-success">${Array.from(rest, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join(' ')}</span>`;
+            },
+            papers: () => {
+                const papers = Array.isArray(getTerminalContext().data.research) ? getTerminalContext().data.research : [];
+                if (!papers.length) return '<span class="cmd-info">No papers loaded yet.</span>';
+                return '<span class="cmd-info">Publications:</span>\n' + papers.map((p, i) => `  [${i + 1}] ${escapeTerminal(p.date || p.year)} · ${escapeTerminal(p.publication)} — ${escapeTerminal(p.title)}`).join('\n');
             },
             about: () => pick(aboutVariants()),
             whoami: () => pick(whoamiVariants()),
@@ -1535,19 +1603,20 @@ function resetDesktopStyles() {
             ping: () => {
                 const ms = (Math.random() * 2 + 0.1).toFixed(2);
                 const seq = Math.floor(Math.random() * 100) + 1;
-                const ttl = pick([32, 64, 128, 255]);
-                const ips = ['127.0.0.1', '192.168.1.337', '10.0.13.37', '0.0.0.0 (he\'s everywhere)'];
+                const ips = ['127.0.0.1', '192.168.1.337', '10.0.13.37'];
                 const { host } = getTerminalContext();
-                return `PING ${escapeTerminal(host)} (${pick(ips)}) 56 bytes\n  64 bytes: icmp_seq=${seq} ttl=${ttl} time=${ms}ms\n  <span class="cmd-success">--- ${escapeTerminal(host)} ping statistics ---</span>\n  1 packets transmitted, 1 received, 0% packet loss`;
+                return `PING ${escapeTerminal(host)} (${pick(ips)}) 56 bytes\n  64 bytes: icmp_seq=${seq} ttl=137 time=${ms}ms\n  <span class="cmd-info">icmp_data(hex): 66 6c 61 67 7b 70 34 63 6b 33 74 5f 73 6e 31 66 66 33 72 7d</span>\n  <span class="cmd-success">--- ${escapeTerminal(host)} ping statistics ---</span>\n  1 packets transmitted, 1 received, 0% packet loss`;
             },
             ls: () => {
                 const secs = document.querySelectorAll('main > section[id]');
                 const perms = ['drwxr-xr-x', 'drwx------', 'dr-xr-xr-x', 'drwxrwxr-x'];
                 const sizes = ['4.0K', '8.0K', '12K', '2.0K', '16K'];
-                return '<span class="cmd-info">total ' + secs.length + '</span>\n' + Array.from(secs).map(s => `  ${pick(perms)}  ${pick(sizes)}  ./` + s.id).join('\n');
+                return '<span class="cmd-info">total ' + (secs.length + 1) + '</span>\n' + Array.from(secs).map(s => `  ${pick(perms)}  ${pick(sizes)}  ./` + s.id).join('\n') + '\n  -rw-r--r--  1.2K  /var/log/audit.log';
             },
             cat: (args) => {
-                if (args === 'flag') return '<span class="cmd-success">🚩 CTF{y0u_f0und_th3_fl4g_1n_th3_t3rm1nal}</span>\n\n  Congrats! You\'re officially curious enough.\n  Now go try: <span class="cmd-info">hack</span>';
+                if (args === 'flag') return '<span class="cmd-success">🚩 CTF{y0u_f0und_th3_fl4g_1n_th3_t3rm1nal}</span>\n\n  Bonus warm-up flag! Run <span class="cmd-info">challenge</span> for the real 3-stage covert CTF.';
+                if (args === '/var/log/audit.log') return '<span class="cmd-info">[02:14:09] INFO  relayer checkpoint synced\n[02:14:44] WARN  Enigma Hunters covert beacon captured\n[02:14:45] INFO  saved to: /opt/enigma/.beacon</span>';
+                if (args === '/opt/enigma/.beacon') return '<span class="cmd-success">=== ENIGMA HUNTERS // STAGE 02 (ROT13) ===\nsynt{p0i3eg_pu4aa3y_z4fg3e}</span>\n\n  Decode right here: <span class="cmd-info">rot13 synt{p0i3eg_pu4aa3y_z4fg3e}</span>';
                 if (args === '/etc/passwd') return '<span class="cmd-error">root:x:0:0::/root:/bin/bash\nguest:x:1337:100:curious visitor:/dev/null:/bin/curiosity</span>';
                 if (args === 'README.md') {
                     const { host } = getTerminalContext();
@@ -1557,7 +1626,7 @@ function resetDesktopStyles() {
                         `# ${escapeTerminal(host)}\n\nBuilt with: HTML, CSS, JS, sleep deprivation.\nLicense: Do whatever you want. I'm not your mom.`
                     ]);
                 }
-                return '<span class="cmd-error">cat: ' + (args || '') + ': No such file or directory</span>';
+                return '<span class="cmd-error">cat: ' + escapeTerminal(args || '') + ': No such file or directory</span>';
             },
             goto: (args) => {
                 if (!args) return '<span class="cmd-error">Usage: goto [section-name]\nTry \'ls\' to see available sections.</span>';
@@ -2051,23 +2120,61 @@ function resetDesktopStyles() {
             renderBoard();
         }
 
+        const cmdHistory = [];
+        let cmdHistoryIndex = -1;
+
         cmdInput.addEventListener('keydown', (e) => {
             if (snakeGame) { e.preventDefault(); return; }
             if (activeGame) return; // other games handle their own input
+
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (cmdHistoryIndex < cmdHistory.length - 1) {
+                    cmdHistoryIndex++;
+                    cmdInput.value = cmdHistory[cmdHistoryIndex];
+                }
+                return;
+            }
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (cmdHistoryIndex > 0) {
+                    cmdHistoryIndex--;
+                    cmdInput.value = cmdHistory[cmdHistoryIndex];
+                } else {
+                    cmdHistoryIndex = -1;
+                    cmdInput.value = '';
+                }
+                return;
+            }
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const val = cmdInput.value.trim().toLowerCase();
+                if (val && !val.includes(' ')) {
+                    const hit = Object.keys(commands).find((k) => k.startsWith(val));
+                    if (hit) cmdInput.value = hit + ' ';
+                }
+                return;
+            }
+
             if (e.key !== 'Enter') return;
             const raw = cmdInput.value.trim();
             if (!raw) return;
 
+            cmdHistory.unshift(raw);
+            if (cmdHistory.length > 40) cmdHistory.pop();
+            cmdHistoryIndex = -1;
+
             const [cmd, ...rest] = raw.split(/\s+/);
             const args = rest.join(' ');
+            const key = cmd.toLowerCase();
 
-            output.innerHTML += `\n<span class="cmd-info">$</span> ${raw}\n`;
+            output.innerHTML += `\n<span class="cmd-info">$</span> ${escapeTerminal(raw)}\n`;
 
-            if (commands[cmd]) {
-                const result = commands[cmd](args);
+            if (commands[key]) {
+                const result = commands[key](args);
                 if (result) output.innerHTML += result + '\n';
             } else {
-                output.innerHTML += `<span class="cmd-error">command not found: ${cmd}</span>\n`;
+                output.innerHTML += `<span class="cmd-error">command not found: ${escapeTerminal(cmd)}</span>\n`;
             }
 
             cmdInput.value = '';

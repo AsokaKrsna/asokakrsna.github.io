@@ -2,78 +2,51 @@
   "personal": {
     "name": "Durjoy Majumdar",
     "alias": "AsokaKrsna",
-    "title": "Cross-chain security & AI | M.Tech, IIT Patna",
-    "tagline": "Cybersecurity is a mindset, not a product.",
+    "title": "AI and security researcher at IIT Patna",
+    "tagline": "How long does a security guarantee last?",
     "profileImage": "images/profile.png",
     "favicon": "./images/AsokaKrsna.ico",
     "resumeLink": "CV.pdf"
   },
   "nerd": {
-    "loader": {
-      "title": "DURJOY M.",
-      "subtitle": "Fetching portfolio..."
-    },
-    "sidebarRotatingTexts": [
-      "Cybersecurity is a mindset, not a product.",
-      "\"The important thing is not to stop questioning. Curiosity has its own reason for existing.\" - Albert Einstein",
-      "Where others see function, I see attack vectors waiting to be secured.",
-      "Every assumption is a vulnerability waiting to be exploited.",
-      "Research is creating new knowledge and new ways to ask better security questions."
-    ],
     "terminal": {
-      "host": "durjoy.dev",
-      "branch": "main",
-      "welcome": "Welcome. Type 'help' for available commands.",
-      "aboutVariants": [
-        "Cybersecurity researcher. Nerd. Breaking things.\\nCurrently at {currentOrg}.\\n{seekingText}.\\nProbably researching something right now.",
-        "Status: At higher state and curious.\\nLocation: somewhere in the realm.\\nMission: make the internet more secure.\\nSide quest: {seekingText}.",
-        "Researcher by passion. Building the profession.\\nPrimary affiliation: {primaryAffiliation}.\\nCurrent focus: {researchAreas}.\\nDreaming: High."
-      ],
-      "funFacts": [
-        "Research is my cardio",
-        "Once named a variable x and felt guilty for three days.",
-        "Wireshark captures have captured more drama than Netflix.",
-        "Dreams are encrypted.",
-        "Transactions are append only, but my research is all about rewriting the rules.",
-        "I have a habit of going down rabbit holes that sometimes turn into research."
-      ]
+      "welcome": "Type help or choose a command. Try challenge for a short puzzle."
     }
   },
   "about": {
     "paragraphs": [
-      "Cybersecurity researcher working on the security of cross-chain systems and on AI for security. I am an M.Tech student at <a href=\"https://www.iitp.ac.in/\" target=\"_blank\" rel=\"noopener noreferrer\">IIT Patna</a> and a Junior Researcher in its Cybersecurity Lab, where I build testbeds that reproduce real bridge exploits and study how they could have been caught.",
-      "I like reading systems for what they assume rather than what they do, and asking what happens when an adversary does not share those assumptions. Outside research I play CTFs with team Enigma Hunters, design challenges, and teach security in English and Bengali."
+      "I work with Dr. Somanath Tripathy in the Cybersecurity Lab at IIT Patna. My M.Tech research asks whether AI agents can spot and explain failures in cross-chain bridges.",
+      "Online I go by AsokaKrsna. I play CTFs with Enigma Hunters and write challenges of my own. My favourites hide messages in places nobody thinks to look."
     ]
   },
   "researchInterests": {
-    "title": "Research Focus",
-    "statement": "I study how cross-chain systems fail when verifiers, signers or relayers do not behave as their security argument assumes, and how AI agents can help detect, explain and respond to those failures. A second thread asks how far LLM judgments about security can be trusted.",
+    "title": "Questions I keep coming back to",
+    "statement": "When I read a security paper, I tend to stop at the word “assume”.",
     "areas": [
-      "Cross-chain & blockchain security",
-      "Agentic AI for security",
-      "Adversarial uses of LLMs",
-      "Reliability of LLMs in security analysis",
-      "Network & protocol security",
-      "Trust assumptions in distributed systems"
+      "AI for security",
+      "Security of language models and agents",
+      "Adversarial uses of AI",
+      "Network and protocol security",
+      "Trust in distributed systems"
     ],
-    "futureGoals": "Moving cross-chain security from after-the-fact postmortems to in-time detection and bounded, auditable response."
+    "futureGoals": "I want to know how long those assumptions hold. If an attack is too expensive today, what will it cost a year from now? What happens when a better model puts it within reach? For my PhD, I’d like to explore these questions from both sides, including how we protect the models themselves."
   },
   "education": [
     {
       "institution": "Indian Institute of Technology Patna",
       "location": "Patna, Bihar, India",
-      "grade": "CPI: 8.73 / 10.00 (current)",
-      "period": "2025-27",
+      "grade": "CPI: 9.20 / 10.00 (current)",
+      "period": "2025 – June 2027 (expected)",
       "degree": "M.Tech, Computer Science & Engineering",
-      "details": "Supervisor: Dr. Somnath Tripathy. Thesis area: agentic AI for cross-chain security."
+      "details": "Supervisor: Dr. Somanath Tripathy. Thesis: Agentic AI for Cross-Chain Attack Detection. Scholarship: ICCR Scholar, Government of India."
     },
     {
       "institution": "KL University (KLEF)",
       "location": "Vaddeswaram, Andhra Pradesh, India",
       "grade": "CGPA: 9.19 / 10.00",
-      "period": "2021-25",
+      "period": "2021–25",
       "degree": "B.Tech (Honours), Computer Science & Engineering",
-      "details": "Specialisation in Cybersecurity and Blockchain Technology."
+      "details": "Specialisation: Cybersecurity and Blockchain Technology. Thesis: Effect of LLM in Cybersecurity. Supervisor: Dr. Suryakanth V. Gangashetty. Scholarship: Study in India (SII) Scholar, Government of India."
     }
   ],
   "experience": [
@@ -85,14 +58,14 @@
       "kind": "research",
       "academic": true,
       "responsibilities": [
-        "Blockchain and cross-chain security research with Dr. Somnath Tripathy.",
-        "Built Crucible, a testbed that reproduces historical bridge exploits on forked chains, and a private multi-node Ethereum network used for lab experiments and academic projects.",
-        "Working on agentic AI for cross-chain attack detection, and with a lab summer intern on making hashed time-lock contracts (HTLCs) resistant to miner bribery."
+        "For my M.Tech thesis, I’m studying whether AI agents can spot and explain failures in cross-chain bridges.",
+        "I built a private Ethereum network for smart contract experiments in the lab.",
+        "I’m also working with a summer intern on how to make hashed time-lock contracts resistant to miner bribery."
       ],
       "cv": [
-        "Research on blockchain and cross-chain bridge security, supervised by Dr. Somnath Tripathy.",
-        "Built Crucible, a testbed that reproduces historical cross-chain bridge exploits on forked EVM chains, and a private multi-node Ethereum network for smart contract security experiments (see Research Software).",
-        "Ongoing: agentic AI for cross-chain attack detection (M.Tech thesis); with a lab summer intern, making hashed time-lock contracts (HTLCs) resistant to miner bribery."
+        "My M.Tech research with Dr. Somanath Tripathy asks whether AI agents can detect and explain failures in cross-chain bridges.",
+        "I built a private Ethereum network for smart contract experiments in the lab.",
+        "I’m also working with a summer intern on how to make hashed time-lock contracts resistant to miner bribery."
       ]
     },
     {
@@ -216,25 +189,46 @@
   ],
   "projects": [
     {
-      "title": "Crucible",
-      "description": "A CLI-first, modular testbed for EVM bridge security research. It forks chains at historical blocks and reruns exploits deterministically, with structured run artifacts and a plugin SDK for attack, bridge and LLM-agent plugins. Ships with benchmark reproductions of the Wormhole, Nomad, Poly Network, Horizon, BNB Bridge and Multichain incidents.",
+      "title": "CryptoSIM",
+      "description": "I’m building a simulator where students can wire cryptographic operations together and watch the data change at each step. Teachers can turn those circuits into lessons.",
       "technologies": [
-        "Python",
-        "Foundry",
-        "Solidity",
-        "Docker"
+        "Rust",
+        "Tauri"
       ],
       "githubUrl": "",
-      "liveUrl": "https://asokakrsna.github.io/crucible_docs/",
-      "linkText": "Docs",
-      "status": "Code in limited access",
+      "liveUrl": "https://cryptosim-a2e.pages.dev/",
       "academic": true,
       "category": "software",
-      "cv": "Modular, CLI-first testbed for EVM cross-chain bridge security research: forks chains at historical blocks, replays exploits deterministically, records run artifacts with integrity hashes, and offers a plugin SDK for attack, bridge and LLM-agent plugins. Benchmarks for six incidents, including Wormhole, Nomad and Poly Network."
+      "cv": "Visual simulator for teaching cryptography through interactive lessons. Beta testing.",
+      "status": "Beta testing"
+    },
+    {
+      "title": "0xProblems",
+      "description": "I started collecting cybersecurity challenges so students could find a question worth spending a semester on. Each entry links back to the original brief.",
+      "technologies": [
+        "JavaScript"
+      ],
+      "githubUrl": "",
+      "liveUrl": "https://0xproblems.vercel.app/",
+      "academic": true,
+      "category": "project",
+      "cv": "Atlas of 229 open cybersecurity research problems across 11 areas, for students choosing a research direction."
+    },
+    {
+      "title": "Crucible",
+      "description": "A testbed I’m building to study how AI agents explain failures in cross-chain bridges.",
+      "technologies": [],
+      "githubUrl": "",
+      "liveUrl": "",
+      "linkText": "",
+      "status": "Under development",
+      "academic": true,
+      "category": "software",
+      "cv": "Testbed for studying how AI agents explain cross-chain bridge failures. Under development."
     },
     {
       "title": "Private Ethereum Research Testbed",
-      "description": "A multi-node proof-of-work Ethereum network on lab machines at IIT Patna, with a faucet and a role-based dashboard, used for smart-contract security experiments and academic projects.",
+      "description": "A private Ethereum network I set up at IIT Patna so students and researchers can run their own smart contract experiments.",
       "technologies": [
         "Geth",
         "Docker",
@@ -246,31 +240,6 @@
       "academic": true,
       "category": "software",
       "cv": "Multi-node proof-of-work Ethereum network on lab machines at IIT Patna, with a faucet and role-based dashboard."
-    },
-    {
-      "title": "CryptoSIM",
-      "description": "A desktop application for teaching cryptography and blockchain through interactive simulation: 310 primitives and an instructor-facing Professor Mode.",
-      "technologies": [
-        "Rust",
-        "Tauri"
-      ],
-      "githubUrl": "",
-      "liveUrl": "https://cryptosim-a2e.pages.dev/",
-      "academic": true,
-      "category": "software",
-      "cv": "Desktop application for teaching cryptography and blockchain through simulation; 310 primitives and an instructor Professor Mode."
-    },
-    {
-      "title": "0xProblems",
-      "description": "An atlas of 229 open cybersecurity problems across 11 areas, from LLM security to PQC and blockchain, to help students find a problem worth working on.",
-      "technologies": [
-        "JavaScript"
-      ],
-      "githubUrl": "",
-      "liveUrl": "https://0xproblems.vercel.app/",
-      "academic": true,
-      "category": "project",
-      "cv": "Atlas of 229 open cybersecurity research problems across 11 areas, for students choosing a research direction."
     },
     {
       "title": "Logalyzer",
@@ -357,24 +326,56 @@
       "githubUrl": "https://github.com/AsokaKrsna/WiSSAP2024",
       "liveUrl": "https://wissap24.kluniversity.in/",
       "academic": false
+    },
+    {
+      "title": "CBot",
+      "description": "",
+      "liveUrl": "https://cbot-2kk.pages.dev/",
+      "technologies": [],
+      "academic": false,
+      "githubUrl": ""
+    },
+    {
+      "title": "AARMA",
+      "description": "I’m the technical head at AARMA.",
+      "liveUrl": "https://dev.aarma.org/",
+      "technologies": [],
+      "academic": false,
+      "githubUrl": ""
     }
   ],
   "research": [
     {
+      "date": "Dec 2026",
+      "year": "2026",
+      "publication": "IEEE Access",
+      "venue": "Submitted to IEEE Access",
+      "status": "Under review",
+      "authors": "D. Majumdar, A. Jain, S. Tripathy",
+      "title": "Broken Logic or Stolen Keys? A Systematization of Cross-Chain Bridge Attacks and Defenses",
+      "description": "A systematization of cross-chain bridge exploits and defenses, examining how failures split between broken verification logic and compromised cryptographic keys.",
+      "tldr": "Systematization of cross-chain bridge attacks and defenses across verification logic and key management.",
+      "url": "",
+      "type": "under-review",
+      "yourRole": "Lead Author",
+      "impactArea": "Blockchain Security, Cross-Chain Security"
+    },
+    {
       "date": "Aug 2026",
       "year": "2026",
-      "publication": "Preprint | Research Square",
+      "publication": "Preprint · Research Square, 2026",
       "venue": "Preprint, Research Square",
       "status": "preprint",
       "authors": "D. Majumdar",
       "title": "Beyond F1: A Study of LLM Reliability in Smart Contract Vulnerability Detection",
-      "description": "Evaluates 14 LLMs from seven model families on 54 Solidity contracts under four prompting techniques. Model choice matters far more than prompting strategy, small open-source models flag vulnerabilities in every contract, and more inference-time reasoning does not reliably help: one model's F1 fell 11.5% with extended thinking enabled.",
+      "description": "I tested 14 language models on 54 Solidity contracts with four prompting strategies. Turning on extended thinking lowered the average F1 score for ChatGPT 5.3, but raised it for DeepSeek v3.2.",
       "tldr": "Across 14 LLMs, model choice matters more than prompting, and more reasoning does not always help.",
       "url": "https://doi.org/10.21203/rs.3.rs-10783572/v1",
       "type": "preprint",
       "yourRole": "Sole Author",
       "impactArea": "Blockchain Security, AI Security",
-      "doi": "10.21203/rs.3.rs-10783572/v1"
+      "doi": "10.21203/rs.3.rs-10783572/v1",
+      "code": "https://github.com/AsokaKrsna/artifacts_usingLLMforSCevaluation"
     },
     {
       "date": "2025",
@@ -384,7 +385,7 @@
       "status": "published",
       "authors": "T. R. Smriti, D. Majumdar",
       "title": "Hybrid Machine-Deep Learning Ensembles for English, Bangla and Banglish Spam Text Detection",
-      "description": "Hybrid machine-learning and deep-learning ensembles for spam detection in English, Bangla and code-mixed Banglish text, with a new dataset.",
+      "description": "People often write Bangla in the Latin alphabet and switch languages mid-sentence. We put together a dataset and tested how well combinations of classifiers could recognise spam in English, Bangla and Banglish.",
       "tldr": "Spam detection for Bangla and code-mixed Banglish, with a new dataset.",
       "url": "https://doi.org/10.1109/PuneCon67554.2025.11377913",
       "type": "published",
@@ -400,7 +401,7 @@
       "status": "published",
       "authors": "D. Majumdar, S. Arjun, P. Boyina, S. S. P. Rayidi, Y. R. Sai, S. V. Gangashetty",
       "title": "Beyond Text: Nefarious Actors Harnessing LLMs for Strategic Advantage",
-      "description": "This study explores how malicious actors exploit Large Language Models (LLMs) for cyber threats beyond conventional uses. Through literature review, case studies, and real-world analysis, it examines LLM-driven deception, social engineering, and cybercrimes such as phishing, password cracking, and malware propagation, highlighting emerging security challenges.",
+      "description": "We looked at reports of people using language models for deception and social engineering. I still want to know which parts of an attack actually get easier when a model is involved.",
       "tldr": "How attackers use LLMs for deception, phishing, password cracking and malware.",
       "url": "https://doi.org/10.1109/ISCS61804.2024.10581181",
       "type": "published",
@@ -416,7 +417,7 @@
       "status": "published",
       "authors": "S. Arjun, D. Majumdar, A. Z. Nabin, A. K. Sharma, S. M. Raheman",
       "title": "Beyond Copy–Pasting—Contextualizing LLMs for Secure Code Generation",
-      "description": "This study evaluates security vulnerabilities in code generated by Large Language Models (LLMs) and copilots, emphasizing the need for strategic contextualization in secure coding practices. Through qualitative analysis, it assesses risks and proposes actionable strategies to help developers fine-tune LLMs for secure code generation.",
+      "description": "We looked at security flaws in code written by language models and what developers can do to give a coding assistant the security context it needs.",
       "tldr": "LLM-generated code carries vulnerabilities; contextualization reduces them.",
       "url": "https://doi.org/10.1007/978-981-97-5791-6_15",
       "doi": "10.1007/978-981-97-5791-6_15",
@@ -432,7 +433,7 @@
       "status": "published",
       "authors": "D. Majumdar, R. R. Chintala",
       "title": "Shadow ARP-ing for ARP Poisoning Detection",
-      "description": "This study addresses ARP spoofing, a longstanding network security threat enabling attacks such as MITM and DDoS. It proposes an automated OS-based monitoring technique to detect ARP poisoning in real time, reducing reliance on manual ARP table checks and minimizing detection delays.",
+      "description": "Most of us never look at the table our computer uses to match IP addresses to devices on a local network. We proposed a way for the operating system to watch that table for signs of ARP poisoning.",
       "tldr": "Automated, OS-level ARP cache monitoring that detects ARP poisoning as it happens.",
       "url": "https://doi.org/10.1109/ICACCS57279.2023.10112712",
       "type": "published",
@@ -597,7 +598,7 @@
     }
   ],
   "contact": {
-    "description": "I am looking for PhD positions in security for the 2027-28 intake, and I am happy to talk about research, collaboration or problems you think are worth solving.",
+    "description": "If you’re taking on PhD students for 2027–28, I’d love to hear what your lab is working on. And if a paper here made you curious or you spotted something I missed, please write.",
     "phone": "",
     "emails": [
       "durjoymajumdar02@gmail.com",
@@ -656,8 +657,8 @@
     }
   ],
   "scratchpad": {
-    "intro": "A graveyard of ideas that haven't worked out, or things I am just planning for.",
-    "linkText": "Read latest writing",
+    "intro": "My blog is where I keep half-finished ideas, things I’ve tried and the occasional explanation of why they didn’t work.",
+    "linkText": "AsokaKrsna’s Thoughts",
     "url": "https://asokakrsnasthoughts.vercel.app/"
   },
   "classic": {
@@ -665,22 +666,24 @@
       "M.Tech, Computer Science & Engineering",
       "Indian Institute of Technology Patna"
     ],
-    "role": "M.Tech student and Junior Researcher, Cybersecurity Lab, IIT Patna",
-    "seekingText": "Seeking PhD positions (2027-28 intake)",
-    "printHeader": "Durjoy Majumdar | Cross-chain security & AI | IIT Patna",
+    "role": "Junior Researcher, Cybersecurity Lab, IIT Patna",
+    "seekingText": "Looking for PhD",
+    "printHeader": "Durjoy Majumdar | AI and security | IIT Patna",
     "bio": [
-      "I'm a second-year M.Tech student in Computer Science and Engineering at <a href=\"https://www.iitp.ac.in/\">IIT Patna</a> and a Junior Researcher in its Cybersecurity Lab, where I work with Dr. Somnath Tripathy.",
-      "Most of my work comes back to one question: what happens when a system's trust assumptions meet an adversary who doesn't share them? I first asked it of ARP, then of LLM-generated code, and now of cross-chain bridges, which fail when verifiers, signers or relayers stop behaving the way the security argument assumes. I'm working on AI agents that detect and explain these failures, and I built <a href=\"https://asokakrsna.github.io/crucible_docs/\">Crucible</a>, a testbed that replays historical bridge exploits on forked chains, so that this work can be tested against real attacks.",
-      "I also study the other side of AI in security: how attackers use LLMs, and how far LLM judgments about code and smart contracts can be trusted."
+      "I’m a security researcher and M.Tech student at <a href=\"https://www.iitp.ac.in/\">IIT Patna</a>. I study when we can trust AI to catch security flaws and what changes when attackers have the same tools."
     ],
     "currentWork": [
       {
-        "title": "Agentic AI for cross-chain security",
-        "text": "My M.Tech thesis: applying agentic AI to cross-chain security. Under development."
+        "title": "When should we trust an AI reviewer?",
+        "text": "If a model flags every piece of code it sees, it won’t miss a bug. It also won’t save a developer much time. I want to understand when a model’s judgment is worth acting on."
       },
       {
-        "title": "Bribery-resistant HTLCs",
-        "text": "Working with a lab summer intern on attacks against existing hashed time-lock contract (HTLC) designs and on making them resistant to miner bribery."
+        "title": "What should an AI agent be allowed to trust?",
+        "text": "A model can read a document, write code and call tools. What happens when it treats something it read as an instruction? I’m interested in how to keep that distinction clear as agents take on more responsibility."
+      },
+      {
+        "title": "What changes when attackers get better models?",
+        "text": "Yesterday’s threat model might rule something out because it takes too much time or expertise. I want to understand which of those limits AI changes, and how we’d know when a defence needs to change too."
       }
     ],
     "honors": [
@@ -709,33 +712,21 @@
         "text": "National finalist, Extraordinary Talent Hunt (Science), Bangladesh."
       }
     ],
-    "practice": "CTF player with team Enigma Hunters since 2022; authored CTF challenges, many on covert channels, for 4 university events. Top 1% globally on TryHackMe and LetsDefend.",
+    "practice": "I play CTFs with Enigma Hunters. I’ve also written challenges for four university events. My favourites involve covert channels, where something that looks completely ordinary carries a second message.",
     "showCyberArena": false,
     "showScratchpad": false,
     "news": [
+      {
+        "date": "Dec 2026",
+        "text": "Submitted <em>Broken Logic or Stolen Keys? A Systematization of Cross-Chain Bridge Attacks and Defenses</em> to IEEE Access with Ankur Jain and Dr. Somanath Tripathy."
+      },
       {
         "date": "Aug 2026",
         "text": "Preprint: <a href=\"https://doi.org/10.21203/rs.3.rs-10783572/v1\"><em>Beyond F1: A Study of LLM Reliability in Smart Contract Vulnerability Detection</em></a>."
       },
       {
-        "date": "2026",
-        "text": "Built <a href=\"https://asokakrsna.github.io/crucible_docs/\">Crucible</a>, a testbed for reproducing historical cross-chain bridge exploits."
-      },
-      {
         "date": "Nov 2025",
         "text": "Joined the Cybersecurity Lab, IIT Patna, as a Junior Researcher working on blockchain security."
-      },
-      {
-        "date": "Aug 2025",
-        "text": "Started as a Teaching Assistant at IIT Patna."
-      },
-      {
-        "date": "Jul 2025",
-        "text": "Started M.Tech in Computer Science and Engineering at IIT Patna as an ICCR scholar."
-      },
-      {
-        "date": "2025",
-        "text": "Paper on Bangla and Banglish spam detection published at <a href=\"https://doi.org/10.1109/PuneCon67554.2025.11377913\">IEEE PuneCon 2025</a>."
       }
     ]
   },
@@ -744,7 +735,7 @@
     "nerdText": "Built and maintained by Durjoy Majumdar",
     "classicText": "Maintained by Durjoy Majumdar",
     "copyright": "Copyright 2026 Durjoy Majumdar",
-    "lastUpdated": "November 2026"
+    "lastUpdated": "December 2026"
   },
   "cv": {
     "headline": "M.Tech, Computer Science & Engineering, IIT Patna | Junior Researcher, Cybersecurity Lab",
@@ -773,7 +764,7 @@
         "url": "https://orcid.org/0009-0002-3086-9893"
       }
     ],
-    "interests": "My research asks how systems fail when their trust assumptions meet an adversary who does not share them. I am currently building agentic AI systems that detect and explain attacks on cross-chain bridges. I am also exploring: how attackers use LLMs, and how far LLM judgments about code and smart contracts can be trusted.",
+    "interests": "I study when language models can be trusted to assess software security, how to secure AI systems and how advances in AI change what an attacker can do. I’m especially interested in how to tell when a system has outgrown the assumptions behind its security guarantees. My M.Tech research explores whether AI agents can detect and explain failures in cross-chain bridges.",
     "skills": [
       {
         "label": "Programming",

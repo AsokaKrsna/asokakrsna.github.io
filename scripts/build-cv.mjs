@@ -69,8 +69,14 @@ section('Education', (d.education || []).map((e) => {
   const grade = e.grade ? tex(e.grade.replace(/^(CGPA|CPI):\s*/i, '$1 ').replace(/\s*\/\s*10\.00/, '/10')) : '';
   const city = e.location ? e.location.split(',')[0].trim() : '';
   const where = city && !String(e.institution).includes(city) ? `, ${tex(city)}` : '';
+  const detailLines = e.details
+    ? String(e.details).split(/(?<!\bDr)(?<!\b[A-Z])\.\s+/).map((s) => s.replace(/\.$/, '').trim()).filter(Boolean).map((s) => {
+        const idx = s.indexOf(':');
+        return idx > 0 && idx < 18 ? `\\textbf{${tex(s.slice(0, idx + 1))}} ${tex(s.slice(idx + 1).trim())}` : tex(s);
+      })
+    : [];
   return `${entry(tex(e.institution) + where, period(e.period, { expected: true }), `${tex(e.degree)}${grade ? ` \\hfill ${grade}` : ''}`)}
-${items([e.details].filter(Boolean).map(tex))}`;
+${items(detailLines)}`;
 }).join('\n\\vspace{0.3em}\n'));
 
 // publications
@@ -78,7 +84,7 @@ const pubs = (d.research || []).filter(academic);
 const kind = (x) => /review/i.test(x.status || '') ? 'review' : /preprint/i.test(x.status || x.type || '') ? 'preprint' : 'published';
 const fmtPub = (x) => {
   const venue = tex(x.venue || x.publication || '');
-  const when = tex(x.status === 'preprint' && x.date ? x.date : (x.year || x.date || ''));
+  const when = tex((kind(x) === 'preprint' || kind(x) === 'review') && x.date ? x.date : (x.year || x.date || ''));
   const link = x.doi ? ` \\doi{${url(x.doi)}}` : (x.url ? ` \\href{${url(x.url)}}{\\nolinkurl{${url(x.url)}}}` : '');
   return `${bold(x.authors || '')}. \`\`${tex(x.title)}.'' \\emph{${venue}}, ${when}.${link}`;
 };
